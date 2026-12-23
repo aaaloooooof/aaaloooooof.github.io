@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成式 AI 的信息熵困境</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --bg-soft:#161922;
+    --bg-card:#1a1e29;
+    --ink:#e8e9ed;
+    --ink-soft:#a8aebd;
+    --ink-dim:#6f7787;
+    --accent:#7aa2f7;
+    --accent-soft:rgba(122,162,247,.12);
+    --quote:#f7c66a;
+    --quote-bg:rgba(247,198,106,.07);
+    --rule:rgba(255,255,255,.08);
+    --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:"PingFang SC","Source Han Sans SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --serif:"Songti SC","Source Han Serif SC","Noto Serif SC",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16.5px;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:820px;
+    margin:0 auto;
+    padding:80px 28px 120px;
+  }
+
+  .kicker{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:20px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:44px;
+    line-height:1.25;
+    font-weight:600;
+    margin:0 0 18px;
+    letter-spacing:-.01em;
+  }
+  .subtitle{
+    font-size:17px;
+    color:var(--ink-soft);
+    margin:0 0 40px;
+    line-height:1.7;
+  }
+  .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    padding:18px 0;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink-dim);
+    margin-bottom:56px;
+  }
+  .meta b{color:var(--ink-soft);font-weight:500}
+
+  section{margin:0 0 72px}
+  .lecture-tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.18em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:5px 12px;
+    border-radius:3px;
+    margin-bottom:14px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-size:30px;
+    line-height:1.3;
+    font-weight:600;
+    margin:0 0 24px;
+  }
+  h3{
+    font-family:var(--sans);
+    font-size:18px;
+    font-weight:600;
+    margin:36px 0 14px;
+    color:var(--ink);
+  }
+  p{margin:0 0 18px;color:var(--ink-soft)}
+  p strong{color:var(--ink);font-weight:600}
+  em{color:var(--quote);font-style:normal;border-bottom:1px dotted rgba(247,198,106,.4)}
+  .term{
+    color:var(--ink);
+    font-weight:600;
+    border-bottom:1px solid rgba(122,162,247,.4);
+    padding-bottom:1px;
+  }
+
+  blockquote{
+    margin:24px 0;
+    padding:22px 26px;
+    background:var(--quote-bg);
+    border-left:3px solid var(--quote);
+    border-radius:0 6px 6px 0;
+    font-family:var(--serif);
+    font-size:16px;
+    line-height:1.85;
+    color:#f0e4cc;
+  }
+  blockquote p{margin:0 0 12px;color:inherit}
+  blockquote p:last-of-type{margin-bottom:0}
+  blockquote .en{
+    font-family:var(--mono);
+    font-size:14.5px;
+    line-height:1.75;
+    color:#d8c9a8;
+    font-style:italic;
+  }
+  blockquote .en strong{color:#f7c66a;font-weight:600;font-style:italic}
+  .cite{
+    display:block;
+    margin-top:14px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink-dim);
+    font-style:normal;
+  }
+  .cite em{color:var(--ink-soft);font-style:italic;border-bottom:none}
+  .cite a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(122,162,247,.3)}
+  .cite a:hover{border-bottom-color:var(--accent)}
+
+  .paper{
+    margin:22px 0;
+    padding:20px 22px;
+    background:var(--bg-card);
+    border:1px solid var(--rule);
+    border-radius:8px;
+  }
+  .paper-title{
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    margin:0 0 8px;
+    line-height:1.5;
+  }
+  .paper-meta{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink-dim);
+    margin:0 0 14px;
+    line-height:1.7;
+  }
+  .paper-body{
+    font-size:15px;
+    color:var(--ink-soft);
+    line-height:1.8;
+    margin:0 0 12px;
+  }
+  .paper-body:last-child{margin-bottom:0}
+  .paper-body em{color:var(--quote);font-style:normal;border-bottom:none}
+
+  .key{
+    margin:26px 0;
+    padding:18px 22px;
+    background:linear-gradient(180deg,rgba(122,162,247,.06),rgba(122,162,247,.02));
+    border:1px solid rgba(122,162,247,.18);
+    border-radius:8px;
+    font-size:15.5px;
+    color:var(--ink);
+    line-height:1.8;
+  }
+  .key::before{
+    content:"核心";
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.15em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:3px 8px;
+    border-radius:3px;
+    margin-right:10px;
+    vertical-align:2px;
+  }
+
+  .analogy{
+    margin:24px 0;
+    padding:20px 24px;
+    border:1px dashed rgba(247,198,106,.35);
+    border-radius:8px;
+    background:rgba(247,198,106,.03);
+    font-family:var(--serif);
+    font-size:16px;
+    color:#e6dcc4;
+    line-height:1.85;
+  }
+  .analogy::before{
+    content:"类比";
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.2em;
+    color:var(--quote);
+    margin-bottom:10px;
+  }
+
+  ul.clean{list-style:none;padding:0;margin:20px 0}
+  ul.clean li{
+    padding:14px 0 14px 24px;
+    border-bottom:1px solid var(--rule);
+    position:relative;
+    color:var(--ink-soft);
+    line-height:1.8;
+  }
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{
+    content:"—";
+    position:absolute;
+    left:0;
+    color:var(--accent);
+    font-family:var(--mono);
+  }
+  ul.clean li b{color:var(--ink);font-weight:600}
+
+  .refs{
+    margin-top:80px;
+    padding-top:32px;
+    border-top:1px solid var(--rule);
+  }
+  .refs h2{font-size:22px;margin-bottom:20px}
+  .ref{
+    padding:14px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:14.5px;
+    line-height:1.75;
+    color:var(--ink-soft);
+  }
+  .ref:last-child{border-bottom:none}
+  .ref .n{
+    font-family:var(--mono);
+    color:var(--accent);
+    margin-right:10px;
+    font-size:13px;
+  }
+  .ref .t{color:var(--ink);font-weight:500}
+  .ref .v{font-family:var(--mono);font-size:12.5px;color:var(--ink-dim)}
+  .ref a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(122,162,247,.25);font-family:var(--mono);font-size:12.5px}
+
+  .divider{
+    text-align:center;
+    margin:56px 0;
+    color:var(--ink-dim);
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.4em;
+  }
+
+  .formula{
+    margin:24px 0;
+    padding:18px 24px;
+    background:var(--bg-soft);
+    border-radius:6px;
+    font-family:var(--mono);
+    font-size:15px;
+    color:var(--ink);
+    text-align:center;
+    line-height:1.8;
+  }
+  .formula .note{
+    display:block;
+    margin-top:10px;
+    font-size:12.5px;
+    color:var(--ink-dim);
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:48px 20px 80px}
+    h1{font-size:32px}
+    h2{font-size:24px}
+    blockquote{padding:18px 20px;font-size:15px}
+    blockquote .en{font-size:13.5px}
+  }
+
+  @media print{
+    body{background:#fff;color:#1a1a1a}
+    .wrap{max-width:100%;padding:20px}
+    blockquote{background:#faf6ec;border-left-color:#b8941f;color:#3a3220}
+    .paper{background:#f7f7f7;border-color:#ddd}
+    .key{background:#eef3fd;border-color:#7aa2f7}
+    a{color:#1a56db}
+  }
+
+  a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+  .refmark{font-family:var(--mono);font-size:.8em;white-space:nowrap;text-decoration:none;margin-left:3px}
+  .refmark:hover{text-decoration:underline}
+  .table-scroll{overflow-x:auto;margin:28px 0;border:1px solid var(--rule);border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7;text-align:left}
+  caption{text-align:left;padding:15px 16px;color:var(--ink);font-weight:600;background:var(--bg-soft)}
+  th,td{padding:13px 16px;vertical-align:top;border-top:1px solid var(--rule)}
+  th{color:var(--ink);font-weight:600}td{color:var(--ink-soft)}
+  thead{background:var(--bg-soft)}
+  .ref{scroll-margin-top:24px}.ref:target{background:var(--accent-soft)}
+  .formula{overflow-wrap:anywhere}.formula .note{text-align:left}
+  .paper-body strong{color:var(--ink)}
+  .reference-note{font-size:14px}
+  .revision-note{margin-top:32px;border-top:1px solid var(--rule);padding-top:22px;font-size:14px}
+  .revision-note summary{cursor:pointer;color:var(--ink-soft);margin-bottom:14px}
+  @media(max-width:640px){th,td{padding:11px 9px}table{font-size:12.5px}.meta{gap:10px}.formula{font-size:13px}}
+  @media print{
+    :root{--bg:#fff;--bg-soft:#f5f5f5;--bg-card:#f7f7f7;--ink:#161616;--ink-soft:#333;--ink-dim:#555;--rule:#ccc;--accent:#1a56db}
+    body,p,.paper-body,.paper-meta,.cite,.ref,.ref .v,.meta,.formula .note{color:var(--ink-soft)}
+    h1,h2,h3,strong,.key,.formula{color:var(--ink)}
+    .paper,.formula,.key{break-inside:avoid}h2,h3{break-after:avoid}.revision-note{display:none}
+  }
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kicker">Academic Notes · 信息论与语言模型</div>
+  <h1>生成式 AI 的信息熵困境</h1>
+  <p class="subtitle">AI 为什么容易写出相似的内容？这种趋同怎样影响创作与学习？从信息论和实验研究出发理解生成式 AI 的用途与局限。</p>
+  <div class="meta">
+    <span><b>主题</b>　信息熵 · 生成多样性 · 人机协作</span>
+    <span><b>阅读线索</b>　生成机制 → 创作表现 → 学习与使用</span>
+  </div>
+
+  <section aria-labelledby="intro">
+    <h2 id="intro">从“时间是一条河流”说起</h2>
+    <p>请 AI 写一个关于时间的隐喻。它可能把时间比作河流：不断向前流动、带走沿途的记忆。换一个模型后也可能遇到相近的意象。关于开放式生成的研究就观察到了这种重复。<a class="refmark" href="#ref7">[7]</a></p>
+    <p>这些回答通常通顺而易懂。问题出现在多次生成之后：看似丰富的措辞可能围绕少数相近的想法展开。要理解这种现象，可以先认识一个描述概率分布的概念——<strong>信息熵</strong>。</p>
+    <p>在香农信息论中，熵衡量一个随机变量的平均不确定性。某个结果越难预料，其发生时的自信息量就越大。熵是所有可能结果的自信息量按概率加权后的平均值。<a class="refmark" href="#ref1">[1]</a></p>
+    <div class="formula">
+      I(x) = −log₂ p(x)<br>
+      H(X) = −Σ<sub>x</sub> p(x) log₂ p(x)
+      <span class="note">I(x) 是结果 x 的自信息量。H(X) 是随机变量 X 的熵。对数以 2 为底时使用比特作为单位。</span>
+    </div>
+    <p>以抛硬币为例。正反面各占一半的硬币具有 1 比特的熵。若硬币几乎总是正面朝上，结果就更容易预测，熵也更低。语言模型同样会给不同候选词分配概率。概率越集中在少数候选上，下一步生成通常就越容易预测。</p>
+    <p>可预测性与内容价值回答着不同的问题。一条常见的操作提醒可能帮助人避免错误。随机字符虽然难以预测，却未必传达有用的内容。<strong>熵帮助我们描述选择有多分散；内容是否值得阅读还取决于准确性、意义和用途。</strong></p>
+  </section>
+
+  <div class="divider" aria-hidden="true">· · ·</div>
+
+  <section aria-labelledby="lecture1">
+    <div class="lecture-tag">第一讲 · 生成机制</div>
+    <h2 id="lecture1">模型怎样走向相似的表达</h2>
+    <h3>先学习概率，再生成文本</h3>
+    <p>自回归语言模型会根据上下文预测下一个词元的概率。词元是模型处理文本的基本单位，可能对应一个字、一个词或词的一部分。模型在预训练中不断调整参数，让实际出现的词元获得更合适的概率。</p>
+    <p>常见的训练目标是最小化负对数似然，也就是交叉熵。对固定上下文，设真实分布为 p、模型分布为 q，可以写成：</p>
+    <div class="formula">
+      H(p, q) = H(p) + D<sub>KL</sub>(p ‖ q)
+      <span class="note">H(p) 由真实分布决定。D<sub>KL</sub> 衡量两种分布的差异。在模型表达能力充分且优化达到最优等理想条件下，最优解为 q = p。</span>
+    </div>
+    <p>这个目标要求模型拟合整个分布。真实分布中的低概率事件也在学习范围内。现实中的学习效果则取决于数据覆盖、模型容量和优化过程。</p>
+    <p><strong>生成方式决定如何从概率分布中选出下一个词元。</strong>贪心解码每一步选择概率最大的候选。随机采样按分布抽取候选。温度调节与截断策略还会改变实际用于采样的分布。相同模型因此可以表现出不同程度的稳定性与变化。</p>
+
+    <h3>截断采样怎样筛选候选词</h3>
+    <div class="paper">
+      <p class="paper-title">用“去平滑”理解截断采样</p>
+      <p class="paper-meta">Hewitt、Manning、Liang · Findings of EMNLP 2022</p>
+      <p class="paper-body">作者把模型分布解释为真实分布与平滑分布的混合。平滑使某些不应出现的词元也获得概率。截断采样尝试去除这部分不合适的候选。研究也发现 top-p 可能过度截断有效候选，因此提出 eta-sampling 改善选择方式。<a class="refmark" href="#ref2">[2]</a></p>
+      <p class="paper-body">这里的“平滑”描述概率分配。“去平滑”的难点是去掉不合适的选择，同时保留合理的变化空间。</p>
+    </div>
+
+    <h3>高概率文本为什么未必好读</h3>
+    <p>Meister 等人在 2022 年提出“期望信息假说”。他们认为自然、优质文本的信息量可能接近自然语言分布的期望水平。过于可预测的文本和过于出人意料的文本都可能显得不自然。论文为这一假说提供了初步经验支持。<a class="refmark" href="#ref3">[3]</a></p>
+    <p>这个思路强调连贯与变化之间的关系。故事需要让读者跟得上，也需要为情节留下变化空间。概率分析可以描述其中一部分特征；人物塑造、叙事结构与表达目的仍然影响阅读体验。</p>
+
+    <h3>对齐会怎样改变选择空间</h3>
+    <p>对齐训练旨在让模型输出更符合指令与人类偏好。它也可能改变候选词之间的概率分配。Yang、Li 和 Holtzman 使用<strong>分支因子（BF）</strong>衡量这种变化。BF 是长度平均熵的指数，可以理解为有效候选数量。<a class="refmark" href="#ref4">[4]</a></p>
+    <p>在该研究的实验条件下，对齐模型的 BF 整体约为基座模型的 1/2 至 1/5。生成早期某些位置的差异达到约一个数量级，例如从 12 降到 1.2。作者还通过干预实验研究了风格化起始词的影响：某些开头可能把模型引向已有的低熵生成路径。</p>
+    <p>这提供了一种理解回答趋同的机制。不过，候选词数量与想法数量并不相同。判断创作表现还需要直接比较生成的内容。</p>
+
+    <h3>人类故事与模型故事有多大差异</h3>
+    <p>Peiqi Sui 的预印本比较了 28 个模型的故事续写与人类作者的续写。论文报告人类文本相对模型文本的中位数 NLL 比值为 2.03–3.90，困惑度比值为 2.76–8.82。<a class="refmark" href="#ref5">[5]</a></p>
+    <p>NLL 是平均负对数概率。困惑度则是平均负对数概率的指数变换。两者都衡量文本在指定模型下的可预测程度。上述结果意味着人类续写对这些模型而言更难预测。</p>
+    <p>研究还发现这些指标与写作质量存在较弱的相关。NLL 和困惑度的平均相关系数约为 0.07–0.11。<strong>难以预测只是文本的一个特征。</strong>这些倍数衡量的是模型评分下的差异，不能当作创造力或思想价值的倍数。</p>
+
+    <div class="table-scroll">
+      <table>
+        <caption>四类指标分别在测量什么</caption>
+        <thead><tr><th scope="col">指标</th><th scope="col">测量对象</th><th scope="col">解读时关注什么</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">条件词元熵 / BF</th><td>下一步概率的分散程度</td><td>上下文、模型与生成位置</td></tr>
+          <tr><th scope="row">NLL / 困惑度</th><td>文本在指定模型下的可预测程度</td><td>评分模型、文本长度与词元划分</td></tr>
+          <tr><th scope="row">文本或语义相似度</th><td>多个输出之间的相近程度</td><td>表示方法、提示词与比较基线</td></tr>
+          <tr><th scope="row">作品评价 / 学习测验</th><td>具体作品或学习任务的表现</td><td>评价标准、任务范围与测量时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider" aria-hidden="true">· · ·</div>
+
+  <section aria-labelledby="lecture2">
+    <div class="lecture-tag">第二讲 · 创作与多样性</div>
+    <h2 id="lecture2">更好的作品也可能更相似</h2>
+    <p>一份清晰的解释可以帮助新手理解早已存在的知识。一份大纲可以让写作者找到展开文章的顺序。这些帮助的价值来自具体任务：读者是否理解了概念，写作者是否更顺利地组织了材料。</p>
+    <p>创作研究中也能看到这种帮助。但单篇作品的改善与群体产出的丰富程度可能朝不同方向变化。</p>
+
+    <div class="paper">
+      <p class="paper-title">AI 灵感提高作品评价</p>
+      <p class="paper-meta">随机实验 · Doshi 与 Hauser · Science Advances · 2024</p>
+      <p class="paper-body">研究分析了 293 篇八句话短故事。写作者被随机分配到三个条件：不使用 AI 灵感、可获得一个 AI 灵感、最多获得五个 AI 灵感。AI 辅助故事总体得到更高的创意、写作质量和愉悦度评价。初始创造力测验得分较低的参与者尤其受益。<a class="refmark" href="#ref6">[6]</a></p>
+      <p class="paper-body">同时，AI 辅助故事之间更相似。这个短故事实验展示了一个值得关注的现象：个体作品可以变得更好，群体表达却可能更加接近。</p>
+    </div>
+    <p>假设许多人从相近的灵感出发，各自都可能完成一篇合格的故事。把这些作品放在一起阅读时，题材和叙事路径的重复才会显现。因此，评估创作工具既要看单篇表现，也要看多个作品覆盖了怎样的表达空间。</p>
+
+    <h3>不同模型也会选择相近的意象</h3>
+    <p>Jiang 等人的 Artificial Hivemind 研究构建了约 2.6 万条真实开放式用户问题的数据集。这些问题覆盖 6 大类和 17 个子类。研究观察到单个模型反复生成相近内容，以及不同模型之间的输出趋同。<a class="refmark" href="#ref7">[7]</a></p>
+    <p>文章开头的时间隐喻就来自这项研究。研究者让 25 个模型各生成 50 个回答，并把结果描述为主要围绕“河流”和“织工”的两个聚类。这个例子呈现了不同模型在同一提示下选择相近意象的现象。</p>
+    <p>如何测量这种相似性仍有争议。Schaeffer 等人的重新评估预印本质疑了聚类解释和部分比较基线，还报告了通过提示干预提高多样性的结果。<a class="refmark" href="#ref8">[8]</a>模型输出的多样性会受到任务、测量方法与提示方式影响。读者可以把“是否趋同”进一步拆成“在哪些任务中趋同”和“怎样改变这种趋同”。</p>
+    <div class="key">一篇作品的质量与一组作品的多样性是两个评价维度。设计创作工具时需要同时关注它们。</div>
+  </section>
+
+  <div class="divider" aria-hidden="true">· · ·</div>
+
+  <section aria-labelledby="lecture3">
+    <div class="lecture-tag">第三讲 · 数据与表达</div>
+    <h2 id="lecture3">相似内容怎样进入下一轮循环</h2>
+
+    <h3>模型用前代模型的数据继续学习</h3>
+    <p>Shumailov 等人在 Nature 论文中研究了递归训练：前代模型生成数据，后代模型再用这些数据学习。在所分析的条件下，模型逐渐丢失原始分布的信息。稀有事件可能首先消失，后续模型进一步偏离原始分布。这种退化被称为<strong>模型坍缩</strong>。<a class="refmark" href="#ref9">[9]</a></p>
+    <p>训练集的组织方式会改变结果。Gerstgrasser 等人比较了替换数据与累积数据两种设置。保留原始真实数据并累积历代合成数据，可以在其理论模型和实验中避免相应的坍缩。<a class="refmark" href="#ref10">[10]</a></p>
+    <p>这里的关键是模型还能接触到怎样的信息。是否保留原始数据、怎样补充后续数据，都属于训练方案的一部分。合成数据的影响需要连同这些条件一起判断。</p>
+
+    <h3>AI 改写会改变文本中的个人特征</h3>
+    <p>Sourati 等人在 Nature Human Behaviour 的研究分析了超过 88 万篇文本，并考察 LLM 改写。研究发现某些写作复杂性指标的差异会缩小。文本中可用于推断作者特征的语言线索也会发生变化。<a class="refmark" href="#ref12">[12]</a></p>
+    <p>这意味着语言润色可能同时改变个人表达的特点。对阅读者而言，一篇文章不仅传递事情本身，也通过措辞和结构留下作者的痕迹。编辑时因此需要关注：语言变得更流畅之后，哪些有意义的差异还保留着？</p>
+    <p>Sourati、Ziabari 和 Dehghani 在 Trends in Cognitive Sciences 的观点文章中进一步讨论了主流表达和推理方式被强化的风险。<a class="refmark" href="#ref11">[11]</a>他们提出的长期认知影响仍需要直接研究人的表现。文本线索的变化本身尚不足以判断作者的观点或思考能力是否改变。</p>
+    <div class="paper">
+      <p class="paper-title">表达与训练数据之间可能形成反馈</p>
+      <p class="paper-meta">风险推论</p>
+      <p class="paper-body">大量用户采用相近表达后，这些内容又可能进入后续训练集。某些表达模式因此有机会被反复强化。反馈能否持续放大取决于人的修改、数据筛选和训练方法，也受到其他信息来源的影响。</p>
+    </div>
+
+    <h3>模型训练还需要保留探索空间</h3>
+    <p>强化学习中的<strong>策略熵</strong>描述模型对行动或词元选择的概率分散程度。训练会强化获得较好奖励的选择。概率过早集中在少数路径上，可能限制继续探索的机会。</p>
+    <p>Cui 等人研究了没有相应熵干预的强化学习训练。在 11 次各含 2400 梯度步的运行中，前 200 步约占全程归一化熵消耗的 73%，同时取得约 76% 的全程性能增益。前 800 步相应比例约为 94% 和超过 93%。<a class="refmark" href="#ref13">[13]</a>这些比例描述该实验全程变化在早期阶段的集中程度。</p>
+    <p>早期的熵下降伴随着性能提升。随后探索空间收窄，继续训练的收益可能趋于有限。Hao 等人从词元级熵变化分析了干预机制并提出 STEER 方法。<a class="refmark" href="#ref14">[14]</a>这些工作关注如何平衡已有策略与进一步探索。策略熵下降发生在训练过程中；递归模型坍缩则关注多代模型及其数据之间的关系。</p>
+  </section>
+
+  <div class="divider" aria-hidden="true">· · ·</div>
+
+  <section aria-labelledby="lecture4">
+    <div class="lecture-tag">第四讲 · 学习与使用</div>
+    <h2 id="lecture4">帮助完成任务，也帮助形成能力</h2>
+    <p>学习时有两个容易混淆的结果：眼前这道题有没有做对，以及离开辅助之后还能不能独立完成。AI 可以提高前一个结果。它能否改善后一个结果，需要通过学习测验来判断。</p>
+
+    <div class="paper">
+      <p class="paper-title">直接获得答案可能掩盖学习不足</p>
+      <p class="paper-meta">随机实地实验 · Bastani 等 · PNAS · 2025</p>
+      <p class="paper-body">研究在土耳其近千名高中数学学生中比较了普通 GPT 辅助、带教学约束的 GPT Tutor 与对照条件。普通辅助提高了使用工具时的练习表现。但在撤去工具后的考试中，这组学生的表现低于对照组。以提示和引导为重点的 GPT Tutor 则大幅缓解了这种负面影响。<a class="refmark" href="#ref17">[17]</a></p>
+      <p class="paper-body">这项实验提示：完成更多题目并不自动意味着掌握了解题方法。教学设计需要保留学生实际参与推理的机会。</p>
+    </div>
+
+    <div class="paper">
+      <p class="paper-title">经过教学设计的 AI 导师也能改善学习</p>
+      <p class="paper-meta">随机交叉实验 · Kestin 等 · Scientific Reports · 2025</p>
+      <p class="paper-body">研究在哈佛大学本科物理课程中比较了定制 AI 导师与课堂主动学习。学生在两个课次中分别体验两种方式。AI 导师结合教师设计的材料、提示与反馈；研究观察到更好的课后测验表现。<a class="refmark" href="#ref18">[18]</a></p>
+      <p class="paper-body">这项结果支持特定教学设计下的短期学习收益。它的范围是两次物理课及相应测验，尚不能回答长期保持与所有学科教学的效果。</p>
+    </div>
+    <p>两项实验使用了不同学生群体、课程和辅助系统。它们不能直接比较效果大小，但共同说明了一个实际问题：<strong>AI 在学习过程中承担什么角色值得认真设计。</strong>提供可复制的答案与引导学生解释思路，带来的学习体验并不相同。</p>
+
+    <h3>围绕目标安排人机协作</h3>
+    <ul class="clean">
+      <li><b>练习能力：保留独立作答。</b>先写下自己的解释或方案，再请 AI 指出遗漏。看过示例后也可以脱离提示重做。用解释、迁移和纠错检验理解程度。</li>
+      <li><b>寻找创意：改变关键假设。</b>要求方案分别面向不同受众、约束或叙事视角。比较它们是否存在实质差异，并检查新想法的可行性。</li>
+      <li><b>核实事实：回到原始来源。</b>检查来源的日期、样本、指标和适用条件。多个模型给出相同答案只能作为线索；可靠判断仍需独立证据。</li>
+      <li><b>编辑初稿：保留具体经验。</b>补充真实观察、任务约束和个人例子。检查改写是否削弱了原本重要的细节。采用能够改善内容的修改。</li>
+    </ul>
+
+    <h3>技术改进也在继续</h3>
+    <p>Nagarajan 等人的 ICML 2025 研究通过简化算法任务考察开放式生成中的规划与随机选择，并比较不同生成和训练方式。<a class="refmark" href="#ref15">[15]</a>这类工作把具体能力拆成可研究的问题，为改善模型提供方向。简化任务中的结果仍需在实际创作中进一步检验。</p>
+    <p>张钹在清华大学转载的文章中讨论了生成能力、迁移能力与幻觉问题，也指出对齐和交互带来的改进空间。<a class="refmark" href="#ref16">[16]</a>实际应用需要同时考虑系统能力与使用方法：模型提供什么帮助，使用者怎样检查结果，任务最终完成得如何。</p>
+  </section>
+
+  <section aria-labelledby="closing">
+    <div class="lecture-tag">收束</div>
+    <h2 id="closing">让效率与多样性共同成为目标</h2>
+    <p>生成式 AI 可以帮助人组织材料、探索方案和完成作品。部分任务中的输出趋同也提醒我们关注那些容易被重复表达遮住的差异。</p>
+    <p>信息熵提供了观察概率分布的工具。创作研究进一步比较作品的质量与相似性。学习实验则检验人在辅助结束后掌握了什么。把这些结果联系起来，可以更具体地安排人机协作：<strong>用 AI 扩展可用的材料与反馈，同时让理解、选择和验证成为工作过程的一部分。</strong></p>
+  </section>
+
+  <section class="refs" aria-labelledby="references">
+    <h2 id="references">参考文献</h2>
+    <div class="ref" id="ref1"><span class="n">[1]</span><span class="t">A Mathematical Theory of Communication</span><br>Claude E. Shannon. <span class="v">Bell System Technical Journal, 1948.</span><br><a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf">原文 PDF · 哈佛大学镜像</a></div>
+    <div class="ref" id="ref2"><span class="n">[2]</span><span class="t">Truncation Sampling as Language Model Desmoothing</span><br>John Hewitt, Christopher Manning, Percy Liang. <span class="v">Findings of EMNLP 2022, 3414–3427.</span><br><a href="https://aclanthology.org/2022.findings-emnlp.249/">ACL Anthology · DOI: 10.18653/v1/2022.findings-emnlp.249</a></div>
+    <div class="ref" id="ref3"><span class="n">[3]</span><span class="t">On the probability–quality paradox in language generation</span><br>Clara Meister, Gian Wiher, Tiago Pimentel, Ryan Cotterell. <span class="v">2022 · arXiv:2203.17217v1.</span><br><a href="https://arxiv.org/abs/2203.17217v1">论文全文</a></div>
+    <div class="ref" id="ref4"><span class="n">[4]</span><span class="t">LLM Probability Concentration: How Alignment Shrinks the Generative Horizon</span><br>Chenghao Yang, Sida Li, Ari Holtzman. <span class="v">TMLR, 2026.</span><br><a href="https://arxiv.org/abs/2506.17871v4">arXiv:2506.17871v4</a></div>
+    <div class="ref" id="ref5"><span class="n">[5]</span><span class="t">LLMs Exhibit Significantly Lower Uncertainty in Creative Writing Than Professional Writers</span><br>Peiqi Sui. <span class="v">预印本 · 2026 · 结果部分及附录 K.1。</span><br><a href="https://arxiv.org/html/2602.16162v2">arXiv:2602.16162v2</a></div>
+    <div class="ref" id="ref6"><span class="n">[6]</span><span class="t">Generative AI enhances individual creativity but reduces the collective diversity of novel content</span><br>Anil R. Doshi, Oliver P. Hauser. <span class="v">Science Advances, 10(28), eadn5290, 2024-07-12.</span><br><a href="https://doi.org/10.1126/sciadv.adn5290">DOI: 10.1126/sciadv.adn5290</a></div>
+    <div class="ref" id="ref7"><span class="n">[7]</span><span class="t">Artificial Hivemind: The Open-Ended Homogeneity of Language Models (and Beyond)</span><br>Liwei Jiang et al. <span class="v">NeurIPS 2025, Datasets &amp; Benchmarks Track. 时间隐喻示例见图 1。</span><br><a href="https://arxiv.org/html/2510.22954v1">论文全文</a> · <a href="https://blog.neurips.cc/2025/11/26/announcing-the-neurips-2025-best-paper-awards/">Best Paper 官方获奖公告</a></div>
+    <div class="ref" id="ref8"><span class="n">[8]</span><span class="t">How Strong Is the Evidence for the Artificial Hivemind? Reevaluating Evidence for the Open-Ended Homogeneity of Language Models</span><br>Rylan Schaeffer, Brando Miranda, Joshua Kazdan, Jessica Chudnovsky, Sanmi Koyejo. <span class="v">预印本 · 2026。</span><br><a href="https://arxiv.org/abs/2609.33936">arXiv:2609.33936</a></div>
+    <div class="ref" id="ref9"><span class="n">[9]</span><span class="t">AI models collapse when trained on recursively generated data</span><br>Ilia Shumailov, Zakhar Shumaylov, Yiren Zhao, Nicolas Papernot, Ross Anderson, Yarin Gal. <span class="v">Nature, 631, 755–759, 2024.</span><br><a href="https://www.nature.com/articles/s41586-024-07566-y">DOI: 10.1038/s41586-024-07566-y</a></div>
+    <div class="ref" id="ref10"><span class="n">[10]</span><span class="t">Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data</span><br>Matthias Gerstgrasser et al. <span class="v">2024.</span><br><a href="https://arxiv.org/abs/2404.01413v2">arXiv:2404.01413v2</a></div>
+    <div class="ref" id="ref11"><span class="n">[11]</span><span class="t">The homogenizing effect of large language models on human expression and thought</span><br>Zhivar Sourati, Alireza S. Ziabari, Morteza Dehghani. <span class="v">Trends in Cognitive Sciences, 2026. 观点文章。</span><br><a href="https://doi.org/10.1016/j.tics.2026.01.003">DOI: 10.1016/j.tics.2026.01.003</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/41820108/">书目信息</a></div>
+    <div class="ref" id="ref12"><span class="n">[12]</span><span class="t">The shrinking landscape of linguistic diversity in the age of large language models</span><br>Zhivar Sourati et al. <span class="v">Nature Human Behaviour, 2026-08-24.</span><br><a href="https://www.nature.com/articles/s41562-026-02550-0">DOI: 10.1038/s41562-026-02550-0</a></div>
+    <div class="ref" id="ref13"><span class="n">[13]</span><span class="t">The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models</span><br>Ganqu Cui et al. <span class="v">2025. §2.3、图 2 与 §2.6。</span><br><a href="https://arxiv.org/html/2505.22617v1">arXiv:2505.22617v1</a></div>
+    <div class="ref" id="ref14"><span class="n">[14]</span><span class="t">Rethinking Entropy Interventions in RLVR: An Entropy Change Perspective</span><br>Zhezheng Hao et al. <span class="v">ACL 2026.</span><br><a href="https://aclanthology.org/2026.acl-long.1436/">ACL Anthology</a> · <a href="https://2026.aclweb.org/program/best_papers/">Outstanding Paper 官方名单</a></div>
+    <div class="ref" id="ref15"><span class="n">[15]</span><span class="t">Roll the dice &amp; look before you leap: Going beyond the creative limits of next-token prediction</span><br>Vaishnavh Nagarajan, Chen Henry Wu, Charles Ding, Aditi Raghunathan. <span class="v">ICML 2025, PMLR 267:45395–45436.</span><br><a href="https://proceedings.mlr.press/v267/nagarajan25a.html">正式会议论文页</a></div>
+    <div class="ref" id="ref16"><span class="n">[16]</span><span class="t">张钹：迎接生成式人工智能的新时代</span><br>张钹. <span class="v">清华大学新闻网 · 2026-09-08 · 转载人民日报客户端。专家观点。</span><br><a href="https://www.tsinghua.edu.cn/info/1662/128087.htm">原文</a></div>
+    <div class="ref" id="ref17"><span class="n">[17]</span><span class="t">Generative AI without guardrails can harm learning: Evidence from high school mathematics</span><br>Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, Rei Mariman. <span class="v">PNAS, 122(26), e2422633122, 2025.</span><br><a href="https://doi.org/10.1073/pnas.2422633122">DOI: 10.1073/pnas.2422633122</a> · <a href="https://hamsabastani.github.io/education_llm.pdf">作者提供的全文</a></div>
+    <div class="ref" id="ref18"><span class="n">[18]</span><span class="t">AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting</span><br>Greg Kestin, Kelly Miller, Anna Klales, Timothy Milbourne, Gregorio Ponti. <span class="v">Scientific Reports, 15, 17458, 2025.</span><br><a href="https://www.nature.com/articles/s41598-025-97652-6">DOI: 10.1038/s41598-025-97652-6</a></div>
+  </section>
+
+</main>
+</body>
+</html>

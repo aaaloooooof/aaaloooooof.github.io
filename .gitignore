@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Local scratch design/handoff files not needed for building the site
+/assets/
+/ASTRA_HANDOFF_BRIEF.md
+/YELLOW_HOUSE_WEB_SCRIPT_SPEC.md

@@ -1,0 +1,96 @@
+@font-face {
+  font-family:Caveat;
+  src:url('/fonts/caveat.woff2') format('woff2');
+  font-display:swap;
+}
+html:has(.letter-desk[open]) { overflow:hidden; }
+.letter-desk {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  max-width:none; max-height:none; width:100%; height:100dvh; overflow:hidden;
+  background:transparent; color:#fff6da; isolation:isolate;
+  --page:min(83vw,calc((100dvh - 170px) / 1.21),580px);
+  font: 11px/1.45 var(--font-mono);
+  letter-spacing:.14em;
+}
+.letter-desk::backdrop {background:transparent}
+.desk-shade {
+  position:absolute;inset:0;
+  background:linear-gradient(#08182b66,transparent 25%,transparent 73%,#04132fcc),
+    radial-gradient(ellipse at center,transparent 31%,#06173444 76%,#06173477);
+  backdrop-filter:blur(.75px);
+}
+.desk-nav,.desk-actions {
+  position:absolute;display:flex;align-items:center;justify-content:space-between;
+  left:3%;right:3%;top:2.6%;text-transform:uppercase;
+  text-shadow:0 1px 5px #051527;
+}
+.desk-nav button,.desk-actions button {
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 6px;
+  text-transform:inherit;letter-spacing:inherit;cursor:pointer;transition:color .25s;
+}
+.desk-nav button:hover,.desk-actions button:hover {color:#f8cd71}
+.desk-actions {
+  flex-direction:column;justify-content:center;gap:2px;top:auto;bottom:clamp(4px,1.8dvh,24px);
+  text-transform:none;letter-spacing:.055em;font:13px/1.4 var(--font-sans);
+}
+.desk-tools {display:flex;gap:25px}
+.desk-tools button {padding:8px 2px;border-bottom:1px solid #f7d387aa}
+.desk-tools button:disabled {opacity:.55;cursor:default}
+.desk-actions .desk-address {
+  user-select:text;gap:7px;letter-spacing:0;padding:5px;color:#fff1d7;font-size:12px;
+}
+.desk-address span {color:#f6ce87}
+.desk-actions p {min-height:1.4em;text-align:center;font-size:12px;letter-spacing:0;text-wrap:balance}
+.desk-frame {
+  position:absolute;width:var(--page);aspect-ratio:500/580;
+  left:50%;top:calc(50% - 24px);translate:-50% -50%;container-type:inline-size;
+}
+.desk-leaf {
+  position:absolute;inset:0;transform:rotate(-2.1deg);
+  filter:drop-shadow(-4px 8px 5px #180e0752) drop-shadow(-11px 21px 20px #08121ebe);
+}
+.desk-paper,.desk-fields {position:absolute;inset:0;width:100%;height:100%}
+.desk-fields [hidden] { display: none; }
+.desk-fields :is(input,textarea) {
+  position:absolute;left:9.8%;width:43.4%;margin:0;resize:none;
+  background:transparent;appearance:none;outline:none;border:0;border-radius:0;padding:0;
+  font: 6cqw/6.8cqw Caveat,'Kaiti SC',KaiTi,serif;
+  height:6.8cqw;color:#243c5b;caret-color:#a54523;letter-spacing:0;
+  scrollbar-width:thin;scrollbar-color:#6b4b2733 transparent;
+}
+.desk-fields textarea {top:28.6%;width:80.4%;height:34cqw;font-size:5.2cqw}
+.desk-fields input[type=text] {top:77.1%}
+.desk-fields input[type=email] {top:83.7%;font-size:4.4cqw}
+.desk-fields input[type=email]::placeholder {font-size:4.1cqw}
+.desk-fields ::placeholder {color:#505462a8}
+.desk-fields :focus::placeholder {color:#50546265}
+.desk-fields input:focus {box-shadow:inset 0 -1px #1c426733}
+.leaving .desk-fields ::placeholder {color:transparent}
+.desk-nav,.desk-actions,.desk-shade {animation:desk-in 1.15s ease both}
+.letter-desk.leaving :is(.desk-nav,.desk-actions,.desk-shade) {animation:desk-out .52s ease both}
+[data-room-view] {position:absolute;inset:0}
+body:has(.letter-desk[open]) :is([data-theater-hud],[data-evening-ui],.evening-room::after) {opacity:0!important}
+[data-theater-hud] {transition:opacity .3s}
+@media (min-aspect-ratio:6/5) {
+  .desk-frame {left:40%}
+  .desk-actions {right:23%}
+}
+@keyframes desk-in {0%,20%{opacity:0}100%{opacity:1}}
+@keyframes desk-out {to{opacity:0}}
+@media (max-width:640px) {
+  .letter-desk {--page:min(90vw,calc((100dvh - 180px) / 1.21));font-size:10px}
+  .desk-actions {bottom:max(7px,env(safe-area-inset-bottom))}
+
+  .desk-fields input[type=email] {font-size:max(16px,4.4cqw)}
+}
+@media (max-height:540px) {
+  .letter-desk {--page:min(75vw,calc((100dvh - 124px) / 1.21));font-size:10px}
+  .desk-frame {top:calc(50% - 20px)}
+  .desk-actions {bottom:3px;gap:0}
+  .desk-actions button {padding:4px}
+  .desk-actions p {font-size:11px}
+  .desk-nav {top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .letter-desk :is(.desk-nav,.desk-actions,.desk-shade) {animation:none!important}
+}
