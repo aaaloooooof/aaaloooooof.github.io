@@ -432,6 +432,9 @@ export const RESUME_SCRIPT = {
         { label: '验证范围', value: '80 余份试卷' },
         { label: '批改与登分', value: '3 小时 → 30 分钟' },
       ],
+      embedDemo: true,
+      liveUrl: '/demos/ai-grader-tour/',
+      linkLabel: '打开产品交互导览',
     },
     {
       id: 'work-02',

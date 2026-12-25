@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 整卷批改 · 产品交互导览</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23dc2626'/%3E%3Cpath d='M8 16.6l5.2 5.2L24.2 10.6' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f4ee;
+    --surface: #ffffff;
+    --surface-soft: #faf8f3;
+    --surface-tint: #f2efe7;
+    --ink: #1d242b;
+    --ink-2: #4e5966;
+    --ink-3: #7d8793;
+    --line: #e5e0d5;
+    --line-strong: #d4cdc0;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #bfdbfe;
+    --shadow-sm: 0 1px 2px rgba(29, 36, 43, 0.05);
+    --shadow-md: 0 8px 24px rgba(29, 36, 43, 0.07);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+
+  /* Layout Shell */
+  .tour-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 100%;
+    overflow: hidden;
+  }
+
+  /* Top Guided Tour Header */
+  .tour-bar {
+    flex: 0 0 auto;
+    background: #1c2229;
+    color: #f3f1eb;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-wrap: wrap;
+  }
+  .tour-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .tour-logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ef4444, #dc2626);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+  }
+  .tour-logo svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tour-title {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tour-pill {
+    font-size: 10.5px;
+    color: #fcd34d;
+    background: rgba(252, 211, 77, 0.13);
+    border: 1px solid rgba(252, 211, 77, 0.28);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .tour-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .tour-steps::-webkit-scrollbar { display: none; }
+  .step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: #b7c0ca;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .step-chip:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .step-chip.active {
+    color: #1c2229;
+    background: #fef3c7;
+    border-color: #fde68a;
+    font-weight: 600;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    opacity: 0.8;
+  }
+
+  .tour-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-dark {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: #e5e7eb;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.14);
+    transition: background 0.15s;
+  }
+  .btn-dark:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+  .btn-dark:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-dark.primary {
+    background: #dc2626;
+    border-color: #ef4444;
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-dark.primary:hover:not(:disabled) { background: #b91c1c; }
+
+  /* Workbench Frame */
+  .app-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 184px 1fr;
+    overflow: hidden;
+  }
+
+  /* Left Navigation Rail */
+  .rail {
+    background: var(--surface-soft);
+    border-right: 1px solid var(--line);
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+  }
+  .rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .rail-brand strong { font-size: 14px; letter-spacing: -0.01em; }
+  .rail-brand small { display: block; font-size: 10.5px; color: var(--ink-3); }
+  .rail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    text-align: left;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .rail-item svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.8; fill: none; flex: 0 0 auto; }
+  .rail-item:hover { background: var(--surface-tint); color: var(--ink); }
+  .rail-item.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--line);
+  }
+  .rail-badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    font-weight: 600;
+  }
+  .rail-badge.done {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: var(--green-border);
+  }
+
+  .rail-flow {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .rail-flow-title {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .flow-node {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .flow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    flex: 0 0 auto;
+  }
+  .flow-node.done .flow-dot { background: var(--green); }
+  .flow-node.active { color: var(--ink); font-weight: 600; }
+  .flow-node.active .flow-dot { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+
+  .rail-foot {
+    margin-top: auto;
+    padding: 10px 8px 2px;
+    border-top: 1px solid var(--line);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+  .rail-foot .status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Main Stage */
+  .stage-wrap {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Guided Callout Strip */
+  .guide-banner {
+    flex: 0 0 auto;
+    background: linear-gradient(90deg, #fffdf6 0%, #fffaf0 100%);
+    border-bottom: 1px solid #ece3cb;
+    padding: 9px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .guide-text { min-width: 0; }
+  .guide-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #9a5b13;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .guide-desc {
+    margin: 0;
+    font-size: 12px;
+    color: #3f382d;
+  }
+  .guide-action-hint {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 11px;
+    color: #9a5b13;
+    background: #fef3c7;
+    border: 1px solid #f5d68b;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Scrollable Screen Body */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  /* Reusable UI */
+  .screen-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .screen-head h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .screen-head p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-tint); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: #b91c1c; }
+  .btn-soft {
+    background: var(--surface-soft);
+    border-color: var(--line);
+    color: var(--ink-2);
+  }
+  .btn-ok { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .btn-ok.selected, .btn-ok:hover { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-half { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .btn-half.selected, .btn-half:hover { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .btn-bad { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .btn-bad.selected, .btn-bad:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+  }
+  .tag.red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .tag.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .tag.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .tag.blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+
+  /* Step 1: Home */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-label { font-size: 11px; color: var(--ink-3); }
+  .kpi-val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 10.5px; color: var(--ink-2); margin-top: 2px; }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 12px;
+  }
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mode-opt {
+    text-align: left;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    transition: all 0.15s;
+  }
+  .mode-opt.active {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .mode-opt strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+  .mode-opt span { font-size: 11px; color: var(--ink-2); display: block; }
+
+  .sim-box {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-soft);
+  }
+  .sim-progress {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sim-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #e9e4da;
+    overflow: hidden;
+  }
+  .sim-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .batch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    margin-bottom: 8px;
+  }
+  .batch-row:last-child { margin-bottom: 0; }
+  .batch-meta { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+
+  /* Step 2: Template Editor */
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .paper-stage {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .paper-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .hotspot-rect {
+    cursor: pointer;
+    transition: fill-opacity 0.15s, stroke-width 0.15s;
+  }
+  .hotspot-rect:hover { fill-opacity: 0.22; }
+  .hotspot-rect.active { stroke-width: 2.6; fill-opacity: 0.24; }
+  .pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 1.9s infinite ease-out;
+    pointer-events: none;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.85; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+
+  .inspector-field {
+    margin-bottom: 10px;
+  }
+  .inspector-label {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .inspector-val {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .ai-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .ai-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    border: 1px solid var(--blue-border);
+    transition: all 0.14s;
+    text-align: left;
+  }
+  .ai-pill:hover { background: var(--blue); color: #fff; }
+  .ai-pill.applied { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+  /* Step 3: Confirm Review */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .tab-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .review-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+  .review-card.state-ok { border-color: var(--green-border); background: #fbfffd; }
+  .review-card.state-half { border-color: var(--amber-border); background: #fffdf7; }
+  .review-card.state-bad { border-color: var(--red-border); background: #fffafa; }
+  .crop-box {
+    background: #fcfbf7;
+    border: 1px solid #e5dfd1;
+    border-radius: 8px;
+    padding: 6px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .crop-box svg { width: 100%; height: 100%; }
+  .review-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: auto;
+  }
+  .review-actions .btn { padding: 5px 4px; font-size: 11.5px; }
+
+  .complete-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    border: 1px solid var(--green-border);
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Step 4: Results */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .bar-track {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--surface-tint);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+  }
+  .bar-fill.top { background: linear-gradient(90deg, #10b981, #059669); }
+  .bar-fill.low { background: linear-gradient(90deg, #f59e0b, #dc2626); }
+
+  .wrong-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .wrong-item:hover { border-color: var(--red-border); background: var(--red-soft); }
+
+  .strip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .strip-cell {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px;
+    text-align: center;
+  }
+  .strip-cell.anomaly {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .digit-str {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 4px 0;
+  }
+
+  /* Step 5: Print Calibration */
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 34px);
+    gap: 5px;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .dpad button {
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-soft);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .dpad button:hover { background: var(--surface-tint); }
+  .dpad .center-btn { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .range-row input { flex: 1; accent-color: var(--red); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%) translateY(12px);
+    background: #1c2229;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 40;
+    max-width: min(92vw, 480px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive for embedded iframe (~460-680px wide) and mobile */
+  @media (max-width: 820px) {
+    .app-frame { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .rail {
+      flex-direction: row;
+      align-items: center;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 6px 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 4px;
+    }
+    .rail-brand, .rail-flow, .rail-foot { display: none; }
+    .rail-item { padding: 6px 9px; white-space: nowrap; font-size: 12px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-grid, .split-2 { grid-template-columns: 1fr; }
+    .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guide-banner { flex-direction: column; gap: 6px; padding: 8px 12px; }
+    .guide-action-hint { align-self: flex-start; }
+  }
+  @media (max-width: 520px) {
+    .review-grid { grid-template-columns: 1fr; }
+    .tour-pill { display: none; }
+    .stage { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="tour-shell">
+  <!-- Top Guided Tour Bar -->
+  <header class="tour-bar">
+    <div class="tour-brand">
+      <span class="tour-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L20 6.5"/></svg></span>
+      <span class="tour-title">AI 整卷批改 · 产品交互导览</span>
+      <span class="tour-pill">仅展示交互 · 演示数据</span>
+    </div>
+
+    <nav class="tour-steps" id="tourSteps" aria-label="导览步骤"></nav>
+
+    <div class="tour-nav-btns">
+      <button class="btn-dark" id="prevStepBtn" type="button">上一步</button>
+      <button class="btn-dark primary" id="nextStepBtn" type="button">下一步 →</button>
+    </div>
+  </header>
+
+  <!-- Simulated Teacher Workbench -->
+  <div class="app-frame">
+    <aside class="rail" aria-label="工作台导航">
+      <div class="rail-brand">
+        <span class="tour-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L20 6.5"/></svg></span>
+        <div>
+          <strong>批改台</strong>
+          <small>教师端交互导览</small>
+        </div>
+      </div>
+
+      <button class="rail-item" data-step="0" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>工作台</span>
+      </button>
+      <button class="rail-item" data-step="1" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+        <span>试卷模板</span>
+      </button>
+      <button class="rail-item" data-step="2" type="button">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>同题复核</span>
+        <span class="rail-badge" id="pendingBadge">6</span>
+      </button>
+      <button class="rail-item" data-step="3" type="button">
+        <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+        <span>成绩与讲评</span>
+      </button>
+      <button class="rail-item" data-step="4" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>原卷套打</span>
+      </button>
+
+      <div class="rail-flow">
+        <div class="rail-flow-title">当前批改批次</div>
+        <div class="flow-node done" data-step="0"><span class="flow-dot"></span>1. 导卷与认学生</div>
+        <div class="flow-node done" data-step="1"><span class="flow-dot"></span>2. 套用模板规则</div>
+        <div class="flow-node" id="flowConfirm" data-step="2"><span class="flow-dot"></span>3. 复核分歧空</div>
+        <div class="flow-node" data-step="3"><span class="flow-dot"></span>4. 成绩表与讲评</div>
+        <div class="flow-node" data-step="4"><span class="flow-dot"></span>5. 原卷套打校准</div>
+      </div>
+
+      <div class="rail-foot">
+        <div><span class="status-dot"></span>交互导览模式</div>
+        <div>静态演示数据，不含源码与真实批改 API</div>
+      </div>
+    </aside>
+
+    <div class="stage-wrap">
+      <div class="guide-banner" id="guideBanner">
+        <div class="guide-text">
+          <div class="guide-kicker" id="guideKicker"></div>
+          <p class="guide-desc" id="guideDesc"></p>
+        </div>
+        <span class="guide-action-hint" id="guideHint"></span>
+      </div>
+      <main class="stage" id="stage"></main>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const STEPS = [
+    {
+      num: '01',
+      label: '工作台',
+      kicker: '步骤 1 / 5 · 整批扫卷与零浪费查缺交',
+      desc: '老师整批扫描全班试卷为一个 PDF 后直接上传。可先「只认学生查没交」再决定是否启动 AI 批改，避免漏扫重跑浪费额度。',
+      hint: '试试切换模式，并点击「模拟运行整批流程」'
+    },
+    {
+      num: '02',
+      label: '模板调框',
+      kicker: '步骤 2 / 5 · 规则前置：等价答案、关联组与步骤分',
+      desc: '一套试卷只需建一次模板。老师可提前约定「0.5 | 1/2 都算对」、交换律关联空、应用题步骤分，以及直接用自然语言让 AI 调整规则。',
+      hint: '点击试卷上的绿框，或点右侧自然语言指令体验'
+    },
+    {
+      num: '03',
+      label: '同题复核',
+      kicker: '步骤 3 / 5 · 核心取舍：90% 自动判，10% 同题并排复核',
+      desc: '系统优先保证初判准确率，仅把多路识别有分歧或涂改模糊的作答按「同一道题」并排推给老师终审，大幅减少反复翻卷。',
+      hint: '亲自点「对 / 半对 / 错」完成 6 个待复核空'
+    },
+    {
+      num: '04',
+      label: '成绩讲评',
+      kicker: '步骤 4 / 5 · 全班总览、同题讲评与「长数字扫一眼」',
+      desc: '终审后自动汇总登分并定位高频错题；针对小学数学容易多写/少写 0 的大数题，提供全班数字并排速查视图。',
+      hint: '切换下方三个讲评视图，点击异常数字可改判'
+    },
+    {
+      num: '05',
+      label: '原卷套打',
+      kicker: '步骤 5 / 5 · A 版原卷套打 + 毫米级偏移校准',
+      desc: 'A 版白纸只印红勾叉和得分，把学生原卷放进打印机即可直接套印；若打印机走纸略偏，可按正反面毫米级微调红勾落点。',
+      hint: '切换 A/B 版并按方向键微调红勾对齐位置'
+    }
+  ];
+
+  const TEMPLATE_ITEMS = [
+    {
+      id: 'q1',
+      label: '一、1(1)',
+      type: '填空 · 等价答案',
+      question: '把 1 米长的绳子平均分成 2 段，每段长（ ）米。',
+      answer: '0.5 | 1/2',
+      points: 1,
+      group: '无',
+      rule: '支持多等价写法用 | 分隔；写 0.5、1/2 或 0.50 均判对。',
+      bbox: [275, 110, 74, 30],
+      mark: [358, 126]
+    },
+    {
+      id: 'q2',
+      label: '一、3',
+      type: '关联组填空',
+      question: '（ ）×（ ）= 240（填整十数与一位数）',
+      answer: '30×8 | 40×6 | 60×4 | 80×3',
+      points: 2,
+      group: '关联组 G1（两空联合判定）',
+      rule: '两个空设为同一关联组，乘数交换顺序（如 30×8 与 8×30）同样给分。',
+      bbox: [56, 178, 134, 30],
+      mark: [204, 194]
+    },
+    {
+      id: 'q3',
+      label: '三、2',
+      type: '大数读写 · 长数字检查',
+      question: '三十六万写作：（ ）',
+      answer: '360000',
+      points: 2,
+      group: '无',
+      rule: '启用「长数字扫一眼」校验，自动标记位数与 0 的个数偏差。',
+      bbox: [195, 250, 126, 30],
+      mark: [332, 266]
+    },
+    {
+      id: 'q4',
+      label: '五、1',
+      type: '应用题 · 整片作答区',
+      question: '每箱苹果 24 千克，食堂运来 12 箱，一共重多少千克？',
+      answer: '24 × 12 = 288（千克）',
+      points: 4,
+      group: '步骤分（列式 2 + 结果 1 + 单位答 1）',
+      rule: '算式正确但计算失误给半对（2 分）；漏写单位或答语标记待复核。',
+      bbox: [44, 332, 344, 96],
+      mark: [362, 355],
+      isArea: true
+    }
+  ];
+
+  const REVIEW_GROUPS = [
+    {
+      id: 'g1',
+      title: '一、1(1) 等价分数/小数',
+      std: '标准答案：0.5 | 1/2（1 分）',
+      items: [
+        {
+          id: 'r1', student: '四(1) 班 · 07号 陈思琪', reason: '两路识别分歧（0.5 vs 0.6）',
+          aiGuess: '疑似 0.5（置信度 64%）',
+          svg: '<text x="16" y="48" font-family="Comic Sans MS, Chalkboard SE, cursive" font-size="30" fill="#2b3440" transform="rotate(-3 60 40)">0.5</text><path d="M52 24 C45 30, 44 45, 56 47" stroke="#9ca3af" stroke-width="1.8" fill="none" stroke-dasharray="3 2"/>',
+          status: null
+        },
+        {
+          id: 'r2', student: '四(1) 班 · 19号 周予安', reason: '手写涂改痕迹',
+          aiGuess: '擦痕重叠，建议人工核对',
+          svg: '<path d="M22 44 Q45 22 68 42" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" fill="none"/><text x="34" y="46" font-family="Comic Sans MS, cursive" font-size="28" fill="#1e293b">1/2</text>',
+          status: null
+        },
+        {
+          id: 'r3', student: '四(2) 班 · 04号 李沐阳', reason: '多写单位字样',
+          aiGuess: '识别为「0.5米」（等价规则提醒）',
+          svg: '<text x="16" y="46" font-family="Comic Sans MS, PingFang SC, cursive" font-size="25" fill="#1e293b" transform="rotate(-1.5 70 40)">0.5 米</text>',
+          status: null
+        }
+      ]
+    },
+    {
+      id: 'g2',
+      title: '五、1 应用题列式与步骤',
+      std: '标准答案：24 × 12 = 288（千克）（4 分）',
+      items: [
+        {
+          id: 'r4', student: '四(1) 班 · 25号 赵明轩', reason: '列式正确，计算进位错',
+          aiGuess: '24×12=268（建议半对 2 分）',
+          svg: '<text x="10" y="34" font-family="Comic Sans MS, cursive" font-size="18" fill="#1e293b">24 × 12 = 268(千克)</text><text x="10" y="58" font-family="PingFang SC, sans-serif" font-size="13" fill="#475569">答：一共重 268 千克。</text>',
+          status: null
+        },
+        {
+          id: 'r5', student: '四(2) 班 · 11号 孙语桐', reason: '漏写单位与答语',
+          aiGuess: '24×12=288（按规则待老师裁定）',
+          svg: '<text x="16" y="45" font-family="Comic Sans MS, cursive" font-size="22" fill="#1e293b">24 × 12 = 288</text>',
+          status: null
+        },
+        {
+          id: 'r6', student: '四(2) 班 · 33号 吴泽楷', reason: '分步列式（非标准单式）',
+          aiGuess: '24×10=240, 24×2=48, 240+48=288',
+          svg: '<text x="8" y="27" font-family="Comic Sans MS, cursive" font-size="14" fill="#1e293b">24×10=240  24×2=48</text><text x="8" y="52" font-family="Comic Sans MS, cursive" font-size="15" fill="#1e293b">240+48=288(千克)</text>',
+          status: null
+        }
+      ]
+    }
+  ];
+
+  const LONG_DIGITS = [
+    { name: '01 陈思琪', val: '360000', ok: true },
+    { name: '02 林嘉禾', val: '360000', ok: true },
+    { name: '03 张宇辰', val: '36000', ok: false, note: '少 1 个 0' },
+    { name: '04 李沐阳', val: '360000', ok: true },
+    { name: '05 周予安', val: '3600000', ok: false, note: '多 1 个 0' },
+    { name: '06 许诺', val: '360000', ok: true },
+    { name: '07 赵明轩', val: '306000', ok: false, note: '0 位置错误' },
+    { name: '08 孙语桐', val: '360000', ok: true }
+  ];
+
+  const state = {
+    step: 0,
+    intakeMode: 'missing', // 'missing' | 'grade'
+    simRunning: false,
+    simProgress: 0,
+    simDone: false,
+    selectedTplId: 'q1',
+    appliedAiCmds: new Set(),
+    tplMarkShiftX: 0,
+    reviewTab: 'g1',
+    history: [],
+    resultTab: 'overview', // 'overview' | 'byq' | 'digits'
+    byqFilter: 'all',
+    digits: LONG_DIGITS.map(d => ({ ...d })),
+    printMode: 'A', // 'A' | 'B'
+    printSide: 'front',
+    paperSize: '16K',
+    overlayOpacity: 24,
+    offsetX: 0,
+    offsetY: 0
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function countPendingReviews() {
+    let n = 0;
+    REVIEW_GROUPS.forEach(g => g.items.forEach(i => { if (!i.status) n++; }));
+    return n;
+  }
+
+  function updateChrome() {
+    const stepsEl = document.getElementById('tourSteps');
+    stepsEl.innerHTML = STEPS.map((s, idx) => `
+      <button type="button" class="step-chip ${idx === state.step ? 'active' : ''}" data-step="${idx}">
+        <span class="step-num">${s.num}</span><span>${s.label}</span>
+      </button>
+    `).join('');
+
+    document.querySelectorAll('.rail-item[data-step]').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.step) === state.step);
+    });
+    document.querySelectorAll('.flow-node[data-step]').forEach(el => {
+      const idx = Number(el.dataset.step);
+      el.classList.toggle('active', idx === state.step);
+      if (idx === 2) {
+        el.classList.toggle('done', countPendingReviews() === 0);
+      }
+    });
+
+    const pending = countPendingReviews();
+    const badge = document.getElementById('pendingBadge');
+    badge.textContent = pending === 0 ? '已清' : String(pending);
+    badge.classList.toggle('done', pending === 0);
+
+    const cur = STEPS[state.step];
+    document.getElementById('guideKicker').textContent = cur.kicker;
+    document.getElementById('guideDesc').textContent = cur.desc;
+    document.getElementById('guideHint').textContent = cur.hint;
+
+    document.getElementById('prevStepBtn').disabled = state.step === 0;
+    const nextBtn = document.getElementById('nextStepBtn');
+    nextBtn.textContent = state.step === STEPS.length - 1 ? '回到第 1 步 ↺' : '下一步 →';
+  }
+
+  function renderStep0() {
+    const isMissing = state.intakeMode === 'missing';
+    return `
+      <div class="screen-head">
+        <div>
+          <h1>教师批改工作台</h1>
+          <p>整批 PDF 导入、查缺交、AI 初判进度与历史批次管理</p>
+        </div>
+        <button class="btn btn-soft" id="btnImportHistory" type="button">导入批改记录 (.zip)</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">验证考试规模</div>
+          <div class="kpi-val">6,059 空</div>
+          <div class="kpi-sub">两个班 80+ 份四年级数学卷</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AI 自动判定占比</div>
+          <div class="kpi-val" style="color:var(--green)">~90%</div>
+          <div class="kpi-sub">仅约 10% 分歧空交老师复核</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">与教师终审一致率</div>
+          <div class="kpi-val" style="color:var(--blue)">~99%</div>
+          <div class="kpi-sub">多路识别 + 规则前置约束</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">批改与登分耗时</div>
+          <div class="kpi-val" style="color:var(--red)">3h → 30m</div>
+          <div class="kpi-sub">每天 13 位教师真实使用</div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <section class="card">
+          <div class="card-title">
+            <span>新建批改批次</span>
+            <span class="tag blue">模板：四上数学期末练习卷</span>
+          </div>
+
+          <div class="mode-switch">
+            <button type="button" class="mode-opt ${isMissing ? 'active' : ''}" data-mode="missing">
+              <strong>先看看谁没交</strong>
+              <span>仅核对姓名与名单，不触发 AI 批改</span>
+            </button>
+            <button type="button" class="mode-opt ${!isMissing ? 'active' : ''}" data-mode="grade">
+              <strong>直接整批 AI 批改</strong>
+              <span>拆页定位答题区，自动批改并汇总分歧空</span>
+            </button>
+          </div>
+
+          <div class="sim-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <strong style="font-size:12.5px">样卷包：四(1)(2)班_数学期末_扫描件.pdf</strong>
+                <div style="font-size:11px;color:var(--ink-2)">300dpi 灰度 · 82 份（正反双面共 164 页）</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnRunSim" ${state.simRunning ? 'disabled' : ''}>
+                ${state.simRunning ? '模拟处理中…' : (isMissing ? '模拟查缺交' : '模拟运行整批流程')}
+              </button>
+            </div>
+
+            ${state.simProgress > 0 ? `
+              <div class="sim-progress">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)">
+                  <span>${state.simDone ? (isMissing ? '名单比对完成：已认 82 人，发现 2 人未交' : '初判完成：5,453 空已自动判定，6 个分歧空待复核') : '正在执行演示流程：PDF 拆页 → 图像纠偏 → 定位识别…'}</span>
+                  <strong style="font-family:var(--mono)">${state.simProgress}%</strong>
+                </div>
+                <div class="sim-track"><div class="sim-fill" style="width:${state.simProgress}%"></div></div>
+                ${state.simDone ? (isMissing ? `
+                  <div style="margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--amber-soft);border:1px solid var(--amber-border);font-size:11.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span><strong>未交名单（2 人）：</strong>四(1) 王浩然、四(2) 林子轩</span>
+                    <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px" id="btnGoConfirmFromSim">进入下一步：同题复核 →</button>
+                  </div>
+                ` : `
+                  <div style="margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--green-soft);border:1px solid var(--green-border);font-size:11.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span><strong>初判就绪：</strong>可先看模板规则，或直接复核 6 个分歧空</span>
+                    <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px" id="btnGoConfirmFromSim">去复核 6 个分歧空 →</button>
+                  </div>
+                `) : ''}
+              </div>
+            ` : `
+              <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">
+                注：此页面为产品交互导览，点击仅播放预置演示状态，不上传文件也不调用真实批改服务。
+              </div>
+            `}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>最近批次</span>
+            <span class="tag">演示数据</span>
+          </div>
+
+          <div class="batch-row">
+            <div>
+              <strong style="font-size:12.5px">四上数学期末综合练习</strong>
+              <div class="batch-meta">四(1)、四(2) 班 · 82 份 · 待复核 ${countPendingReviews()} 空</div>
+            </div>
+            <button type="button" class="btn btn-primary" data-jump="2">${countPendingReviews() ? '去复核' : '看结果'}</button>
+          </div>
+
+          <div class="batch-row">
+            <div>
+              <strong style="font-size:12.5px">第五单元《平行四边形与梯形》</strong>
+              <div class="batch-meta">四(1) 班 · 41 份 · 已完成套打</div>
+            </div>
+            <button type="button" class="btn btn-soft" data-jump="3">看讲评</button>
+          </div>
+
+          <div class="batch-row">
+            <div>
+              <strong style="font-size:12.5px">口算与竖式周末专项（双面 16K）</strong>
+              <div class="batch-meta">四(2) 班 · 41 份 · 可直接原卷套打</div>
+            </div>
+            <button type="button" class="btn btn-soft" data-jump="4">去套打</button>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderStep1() {
+    const active = TEMPLATE_ITEMS.find(q => q.id === state.selectedTplId) || TEMPLATE_ITEMS[0];
+    const ptsText = state.appliedAiCmds.has('pts') && active.id === 'q1' ? '2 分（已按自然语言指令调整）' : `${active.points} 分`;
+    const eqNote = state.appliedAiCmds.has('eq') && active.id === 'q1' ? '0.5 | 1/2 | 0.50 | 二分之一' : active.answer;
+
+    return `
+      <div class="screen-head">
+        <div>
+          <h1>试卷模板与卷面调框</h1>
+          <p>一份卷子做一次模板：自动圈出答题区（绿框）、识别标准答案（蓝字）与打勾落点（红勾）</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="tag green">绿框：作答定位</span>
+          <span class="tag blue">蓝字：答案规则</span>
+          <span class="tag red">红勾：套打落点</span>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="paper-stage">
+          <svg class="paper-svg" viewBox="0 0 430 460" role="img" aria-label="小学四年级数学模拟试卷模板预览">
+            <rect x="0" y="0" width="430" height="460" fill="#fffdf9"/>
+            <rect x="16" y="14" width="398" height="432" fill="none" stroke="#e5dfd2" stroke-width="1"/>
+            <text x="215" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#1d242b">四年级上册数学期末综合练习（模板样卷）</text>
+            <text x="215" y="60" text-anchor="middle" font-size="9.5" fill="#6b7280">班级：_______   姓名：_______   学号：____   得分：_____</text>
+            <line x1="28" y1="70" x2="402" y2="70" stroke="#d4cdc0" stroke-width="1"/>
+
+            <!-- Question texts -->
+            <text x="32" y="96" font-size="11" font-weight="700" fill="#1d242b">一、填空题</text>
+            <text x="38" y="130" font-size="11" fill="#374151">1.(1) 把 1 米长的绳子平均分成 2 段，每段长（         ）米。</text>
+
+            <text x="38" y="198" font-size="11" fill="#374151">3. （      ）×（      ）= 240  （填整十数与一位数）</text>
+
+            <text x="32" y="238" font-size="11" font-weight="700" fill="#1d242b">三、大数的认识</text>
+            <text x="38" y="270" font-size="11" fill="#374151">2. 三十六万写作：（                ）</text>
+
+            <text x="32" y="308" font-size="11" font-weight="700" fill="#1d242b">五、解决问题（列式计算并写出单位和答语）</text>
+            <text x="38" y="325" font-size="10.5" fill="#374151">1. 每箱苹果 24 千克，食堂运来 12 箱，一共重多少千克？</text>
+
+            <!-- Interactive Template Boxes -->
+            ${TEMPLATE_ITEMS.map(item => {
+              const [x, y, w, h] = item.bbox;
+              const [mx, my] = item.mark;
+              const isSel = item.id === active.id;
+              const shiftX = state.tplMarkShiftX;
+              return `
+                <g class="tpl-hotspot" data-tpl="${item.id}">
+                  <rect class="hotspot-rect ${isSel ? 'active' : ''}"
+                    x="${x}" y="${y}" width="${w}" height="${h}" rx="4"
+                    fill="${item.isArea ? '#2563eb' : '#10b981'}"
+                    fill-opacity="${isSel ? '0.2' : '0.09'}"
+                    stroke="${item.isArea ? '#2563eb' : '#059669'}"
+                    stroke-width="${isSel ? '2.2' : '1.4'}"
+                    ${item.isArea ? 'stroke-dasharray="5 3"' : ''}/>
+                  <text x="${x + 5}" y="${y - 4}" font-size="9" font-weight="700" fill="#2563eb">${item.label} · ${item.id === 'q1' && state.appliedAiCmds.has('eq') ? '0.5|1/2|0.50' : item.answer.split('|')[0].trim()}</text>
+                  <path d="M${mx - 6 + shiftX} ${my} l4 4 l9 -9" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  ${!isSel ? `<circle class="pulse-ring" cx="${x + w - 8}" cy="${y + 8}" r="5" fill="none" stroke="#d97706" stroke-width="1.6"/>` : ''}
+                </g>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+
+        <aside class="card">
+          <div class="card-title">
+            <span>规则检查器 · ${active.label}</span>
+            <span class="tag blue">${active.type}</span>
+          </div>
+
+          <div class="inspector-field">
+            <div class="inspector-label">题目内容</div>
+            <div class="inspector-val">${active.question}</div>
+          </div>
+
+          <div class="inspector-field">
+            <div class="inspector-label">标准答案（多解用 | 分隔）</div>
+            <div class="inspector-val" style="font-family:var(--mono);font-weight:700;color:var(--blue)">${eqNote}</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="inspector-field">
+              <div class="inspector-label">分值设置</div>
+              <div class="inspector-val">${ptsText}</div>
+            </div>
+            <div class="inspector-field">
+              <div class="inspector-label">关联组 / 步骤分</div>
+              <div class="inspector-val">${active.group}</div>
+            </div>
+          </div>
+
+          <div class="inspector-field">
+            <div class="inspector-label">判分规则说明</div>
+            <div class="inspector-val" style="font-size:12px;color:var(--ink-2)">${active.rule}</div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:6px">
+            <div class="inspector-label">体验「跟 AI 说怎么改」（自然语言批量调规则）</div>
+            <div class="ai-pill-list">
+              <button type="button" class="ai-pill ${state.appliedAiCmds.has('pts') ? 'applied' : ''}" data-aicmd="pts">
+                ${state.appliedAiCmds.has('pts') ? '✓ 已应用：' : '✨ '}第一大题每空改为 2 分
+              </button>
+              <button type="button" class="ai-pill ${state.appliedAiCmds.has('eq') ? 'applied' : ''}" data-aicmd="eq">
+                ${state.appliedAiCmds.has('eq') ? '✓ 已应用：' : '✨ '}补充等价写法 0.50 / 二分之一
+              </button>
+              <button type="button" class="ai-pill ${state.appliedAiCmds.has('shift') ? 'applied' : ''}" data-aicmd="shift">
+                ${state.appliedAiCmds.has('shift') ? '✓ 已应用：' : '✨ '}红勾整体右移避开手写字
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderStep2() {
+    const group = REVIEW_GROUPS.find(g => g.id === state.reviewTab) || REVIEW_GROUPS[0];
+    const pending = countPendingReviews();
+
+    return `
+      <div class="screen-head">
+        <div>
+          <h1>同题复核工作台</h1>
+          <p>AI 自动完成 90% 答题空，仅将识别分歧或规则边界案例按「同一道题」并排交给老师终审</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-soft" id="btnUndo" ${state.history.length === 0 ? 'disabled' : ''}>撤销上一步</button>
+          <button type="button" class="btn btn-ok" id="btnBatchOk">本组剩余全判对</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        ${REVIEW_GROUPS.map(g => {
+          const left = g.items.filter(i => !i.status).length;
+          return `
+            <button type="button" class="tab-btn ${g.id === state.reviewTab ? 'active' : ''}" data-rtab="${g.id}">
+              ${g.title} · ${left === 0 ? '已复核 ✓' : `待核 ${left}`}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="card" style="margin-bottom:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:12.5px">${group.std}</strong>
+          <span style="font-size:11.5px;color:var(--ink-2);margin-left:8px">点击下方卡片按钮直接体验改判与撤销</span>
+        </div>
+        <span class="tag ${pending === 0 ? 'green' : 'amber'}">${pending === 0 ? '全部 6 空已终审' : `剩余待复核：${pending} 空`}</span>
+      </div>
+
+      <div class="review-grid">
+        ${group.items.map(item => `
+          <article class="review-card ${item.status ? 'state-' + item.status : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <strong style="font-size:12px">${item.student}</strong>
+              ${item.status ? `<span class="tag ${item.status === 'ok' ? 'green' : item.status === 'half' ? 'amber' : 'red'}">${item.status === 'ok' ? '已判对' : item.status === 'half' ? '已判半对' : '已判错'}</span>` : `<span class="tag amber">待确认</span>`}
+            </div>
+
+            <div class="crop-box" aria-label="学生手写切片示意图">
+              <svg viewBox="0 0 180 72">${item.svg}</svg>
+            </div>
+
+            <div style="font-size:11px;color:var(--ink-2)">
+              <div><strong>触发复核：</strong>${item.reason}</div>
+              <div style="color:var(--ink-3);margin-top:2px">AI 参考：${item.aiGuess}</div>
+            </div>
+
+            <div class="review-actions">
+              <button type="button" class="btn btn-ok ${item.status === 'ok' ? 'selected' : ''}" data-grade="${item.id}:ok">✓ 对</button>
+              <button type="button" class="btn btn-half ${item.status === 'half' ? 'selected' : ''}" data-grade="${item.id}:half">½ 半对</button>
+              <button type="button" class="btn btn-bad ${item.status === 'bad' ? 'selected' : ''}" data-grade="${item.id}:bad">✗ 错</button>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+
+      ${pending === 0 ? `
+        <div class="complete-banner">
+          <div>
+            <strong>太棒了！本批全部待复核空已终审完成</strong>
+            <div style="font-size:11.5px">系统已自动重算 82 份试卷总分，可直接查看全班讲评分析与原卷套打。</div>
+          </div>
+          <button type="button" class="btn btn-primary" data-jump="3">查看成绩与讲评 →</button>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderStep3() {
+    const wrongRateItems = [
+      { q: '五、1 应用题（列式与单位）', rate: '31.7%', count: '26 人失分', reason: '漏写单位或竖式进位出错' },
+      { q: '三、2 大数写作「三十六万」', rate: '24.4%', count: '20 人失分', reason: '末尾 0 的个数写错（36000 / 3600000）' },
+      { q: '一、3 关联空（× = 240）', rate: '18.3%', count: '15 人失分', reason: '未注意「整十数与一位数」条件' },
+      { q: '一、1(1) 分数与小数换算', rate: '12.2%', count: '10 人失分', reason: '把 1/2 误写成 2' }
+    ];
+
+    const byqSamples = [
+      { name: '陈思琪', ans: '24×12=288(千克)', status: 'ok', score: '4/4' },
+      { name: '赵明轩', ans: '24×12=268(千克)', status: 'half', score: '2/4' },
+      { name: '孙语桐', ans: '24×12=288（缺单位）', status: 'half', score: '3/4' },
+      { name: '王浩然', ans: '24+12=36(千克)', status: 'bad', score: '0/4' },
+      { name: '林嘉禾', ans: '24×12=288(千克)', status: 'ok', score: '4/4' },
+      { name: '张宇辰', ans: '24×12=248(千克)', status: 'half', score: '2/4' },
+      { name: '吴泽楷', ans: '24×10+24×2=288', status: 'ok', score: '4/4' },
+      { name: '李沐阳', ans: '12×24=278(千克)', status: 'bad', score: '2/4' }
+    ].filter(s => state.byqFilter === 'all' ? true : s.status === state.byqFilter);
+
+    return `
+      <div class="screen-head">
+        <div>
+          <h1>成绩汇总与讲评视图</h1>
+          <p>终审完成即出全班成绩表、错题统计、同题并排讲评与「长数字扫一眼」速查</p>
+        </div>
+        <button type="button" class="btn btn-soft" id="btnExportScore">导出 Excel 成绩表 / 错题名单</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn ${state.resultTab === 'overview' ? 'active' : ''}" data-restab="overview">全班总览</button>
+        <button type="button" class="tab-btn ${state.resultTab === 'byq' ? 'active' : ''}" data-restab="byq">按题看（同题并排）</button>
+        <button type="button" class="tab-btn ${state.resultTab === 'digits' ? 'active' : ''}" data-restab="digits">长数字扫一眼（专查 0 的个数）</button>
+      </div>
+
+      ${state.resultTab === 'overview' ? `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">实考人数</div><div class="kpi-val">82 人</div><div class="kpi-sub">缺交 2 人已标注</div></div>
+          <div class="kpi-card"><div class="kpi-label">班级平均分</div><div class="kpi-val" style="color:var(--blue)">88.6</div><div class="kpi-sub">较上次单元测 +3.2</div></div>
+          <div class="kpi-card"><div class="kpi-label">优秀率 (≥90)</div><div class="kpi-val" style="color:var(--green)">68.3%</div><div class="kpi-sub">56 人达到优秀</div></div>
+          <div class="kpi-card"><div class="kpi-label">及格率 (≥60)</div><div class="kpi-val">97.6%</div><div class="kpi-sub">2 人需重点面批</div></div>
+        </div>
+
+        <div class="home-grid">
+          <section class="card">
+            <div class="card-title"><span>分数段分布</span><span class="tag">满分 100</span></div>
+            <div class="bar-chart">
+              <div class="bar-row"><span>90–100 分</span><div class="bar-track"><div class="bar-fill top" style="width:68%"></div></div><strong>56 人</strong></div>
+              <div class="bar-row"><span>80–89 分</span><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><strong>16 人</strong></div>
+              <div class="bar-row"><span>70–79 分</span><div class="bar-track"><div class="bar-fill" style="width:7%"></div></div><strong>6 人</strong></div>
+              <div class="bar-row"><span>60–69 分</span><div class="bar-track"><div class="bar-fill low" style="width:3%"></div></div><strong>2 人</strong></div>
+              <div class="bar-row"><span>60 分以下</span><div class="bar-track"><div class="bar-fill low" style="width:2.5%"></div></div><strong>2 人</strong></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title"><span>高频错题 Top 4（点击切讲评）</span></div>
+            ${wrongRateItems.map((w, i) => `
+              <div class="wrong-item" data-jump-res="${i === 1 ? 'digits' : 'byq'}">
+                <div>
+                  <strong style="font-size:12px">${w.q}</strong>
+                  <div style="font-size:11px;color:var(--ink-2)">${w.reason}</div>
+                </div>
+                <div style="text-align:right;flex:0 0 auto">
+                  <span class="tag red">${w.rate}</span>
+                  <div style="font-size:10.5px;color:var(--ink-3);margin-top:2px">${w.count}</div>
+                </div>
+              </div>
+            `).join('')}
+          </section>
+        </div>
+      ` : ''}
+
+      ${state.resultTab === 'byq' ? `
+        <section class="card">
+          <div class="card-title">
+            <span>五、1 应用题 · 全班作答并排讲评</span>
+            <div style="display:flex;gap:5px">
+              <button type="button" class="btn ${state.byqFilter === 'all' ? 'btn-primary' : 'btn-soft'}" style="padding:3px 8px;font-size:11px" data-byqfilter="all">全部</button>
+              <button type="button" class="btn ${state.byqFilter === 'half' ? 'btn-primary' : 'btn-soft'}" style="padding:3px 8px;font-size:11px" data-byqfilter="half">仅半对</button>
+              <button type="button" class="btn ${state.byqFilter === 'bad' ? 'btn-primary' : 'btn-soft'}" style="padding:3px 8px;font-size:11px" data-byqfilter="bad">仅错题</button>
+            </div>
+          </div>
+          <div class="strip-grid">
+            ${byqSamples.map(s => `
+              <div class="strip-cell ${s.status === 'bad' ? 'anomaly' : ''}">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)">
+                  <span>${s.name}</span>
+                  <strong style="color:${s.status === 'ok' ? 'var(--green)' : s.status === 'half' ? 'var(--amber)' : 'var(--red)'}">${s.score}</strong>
+                </div>
+                <div style="margin-top:8px;padding:8px 4px;border-radius:6px;background:var(--surface-soft);font-family:var(--mono);font-size:11.5px;font-weight:600">${s.ans}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      ${state.resultTab === 'digits' ? `
+        <section class="card">
+          <div class="card-title">
+            <span>长数字扫一眼 · 三、2「三十六万」（标准答案：360000）</span>
+            <span class="tag blue">点击任意卡片可切换对/错</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:11.5px;color:var(--ink-2)">把全班同一道大数题按等宽字对齐并排，老师 3 秒内就能扫出多写或少写一个 0 的作答。</p>
+          <div class="strip-grid">
+            ${state.digits.map((d, idx) => `
+              <button type="button" class="strip-cell ${d.ok ? '' : 'anomaly'}" data-toggle-digit="${idx}" style="text-align:center">
+                <div style="font-size:11px;color:var(--ink-2)">${d.name}</div>
+                <div class="digit-str" style="color:${d.ok ? 'var(--ink)' : 'var(--red)'}">${d.val}</div>
+                <span class="tag ${d.ok ? 'green' : 'red'}">${d.ok ? '✓ 正确' : `✗ ${d.note || '已改判错'}`}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+    `;
+  }
+
+  function renderStep4() {
+    const isA = state.printMode === 'A';
+    const bgOpacity = isA ? (state.overlayOpacity / 100) : 1;
+    const dx = (state.offsetX * 3.2).toFixed(1);
+    const dy = (state.offsetY * 3.2).toFixed(1);
+
+    return `
+      <div class="screen-head">
+        <div>
+          <h1>原卷套打与毫米级校准</h1>
+          <p>支持 A 版（把学生原卷放进打印机直接套印红勾叉）与 B 版（扫描卷+红勾白纸打印）</p>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-soft" id="btnTryLast">先试打最后一个学生</button>
+          <button type="button" class="btn btn-primary" id="btnPrintAll">生成全班打印 PDF</button>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="paper-stage">
+          <svg class="paper-svg" viewBox="0 0 430 390" role="img" aria-label="套打预览图">
+            <rect x="0" y="0" width="430" height="390" fill="#ffffff"/>
+
+            <!-- Underlying student scanned exam sheet (faded in A mode to show overlay alignment) -->
+            <g opacity="${bgOpacity}">
+              <rect x="14" y="14" width="402" height="362" fill="#fcfbf7" stroke="#dfd9cc" stroke-width="1"/>
+              <text x="215" y="42" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d242b">四年级上册数学期末综合练习</text>
+              <text x="36" y="64" font-size="10" fill="#6b7280">班级：四(1)班   姓名：陈思琪   学号：07</text>
+              <rect x="330" y="48" width="66" height="24" fill="none" stroke="#9ca3af" stroke-width="1"/>
+              <text x="336" y="64" font-size="9.5" fill="#6b7280">得分：</text>
+              <line x1="26" y1="78" x2="404" y2="78" stroke="#d4cdc0"/>
+
+              <text x="34" y="108" font-size="11" fill="#374151">一、1(1) 每段长（  <tspan font-family="Comic Sans MS, cursive" font-size="13" fill="#111827">0.5</tspan>  ）米。</text>
+              <text x="34" y="152" font-size="11" fill="#374151">一、3 （ <tspan font-family="Comic Sans MS, cursive" font-size="13" fill="#111827">30</tspan> ）×（ <tspan font-family="Comic Sans MS, cursive" font-size="13" fill="#111827">8</tspan> ）= 240</text>
+              <text x="34" y="196" font-size="11" fill="#374151">三、2 三十六万写作：（ <tspan font-family="Comic Sans MS, cursive" font-size="13" fill="#111827">360000</tspan> ）</text>
+              <text x="34" y="246" font-size="11" fill="#374151">五、1 每箱 24 千克，12 箱一共重多少千克？</text>
+              <text x="48" y="276" font-family="Comic Sans MS, cursive" font-size="13" fill="#111827">24 × 12 = 268（千克）</text>
+              <text x="48" y="300" font-family="PingFang SC, sans-serif" font-size="11.5" fill="#111827">答：一共重 268 千克。</text>
+            </g>
+
+            <!-- Red Print Overlay Layer (shifts with calibration offset) -->
+            <g transform="translate(${dx}, ${dy})">
+              <!-- Top Score -->
+              <text x="366" y="66" font-family="Comic Sans MS, cursive" font-size="22" font-weight="700" fill="#dc2626">94</text>
+              <line x1="362" y1="71" x2="392" y2="69" stroke="#dc2626" stroke-width="1.8"/>
+
+              <!-- Checkmarks -->
+              <path d="M214 102 l6 7 l14 -15" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M236 146 l6 7 l14 -15" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M268 190 l6 7 l14 -15" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Half-correct mark on word problem -->
+              <path d="M242 272 l6 7 l14 -15" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="246" y1="264" x2="262" y2="278" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+              <text x="270" y="276" font-size="11.5" font-weight="700" fill="#dc2626">-2（计算失误）</text>
+            </g>
+
+            <!-- Mode Pill inside preview -->
+            <rect x="24" y="344" width="166" height="22" rx="11" fill="#1c2229" fill-opacity="0.85"/>
+            <text x="107" y="359" text-anchor="middle" font-size="10.5" fill="#fff">
+              ${isA ? 'A 版：仅打印红勾与得分层' : 'B 版：扫描底图 + 红勾一起打印'}
+            </text>
+          </svg>
+        </div>
+
+        <aside class="card">
+          <div class="card-title">
+            <span>打印版式与套打微调</span>
+            <span class="tag red">${state.paperSize} · 100% 原尺寸</span>
+          </div>
+
+          <div class="mode-switch" style="margin-bottom:10px">
+            <button type="button" class="mode-opt ${isA ? 'active' : ''}" data-pmode="A">
+              <strong>A 版 · 原卷套打</strong>
+              <span>白纸只印红勾叉，放学生原卷进打印机</span>
+            </button>
+            <button type="button" class="mode-opt ${!isA ? 'active' : ''}" data-pmode="B">
+              <strong>B 版 · 完整打印</strong>
+              <span>扫描原卷底图 + 红勾叉一起印白纸</span>
+            </button>
+          </div>
+
+          ${isA ? `
+            <div class="inspector-field">
+              <div class="inspector-label">模拟透视原卷底图（仅预览用，实际 A 版不印底图）</div>
+              <div class="range-row">
+                <span>纯红勾</span>
+                <input type="range" id="overlayRange" min="0" max="60" value="${state.overlayOpacity}">
+                <span>透视原卷</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="inspector-field">
+            <div class="inspector-label">套打偏移校准（${state.printSide === 'front' ? '正面' : '反面'} · 当前 X: ${state.offsetX.toFixed(1)}mm / Y: ${state.offsetY.toFixed(1)}mm）</div>
+            <div style="display:flex;gap:6px;margin-bottom:6px">
+              <button type="button" class="btn ${state.printSide === 'front' ? 'btn-primary' : 'btn-soft'}" style="padding:3px 9px;font-size:11px" data-pside="front">正面第 1 面</button>
+              <button type="button" class="btn ${state.printSide === 'back' ? 'btn-primary' : 'btn-soft'}" style="padding:3px 9px;font-size:11px" data-pside="back">反面第 2 面</button>
+            </div>
+            <div class="dpad">
+              <div></div>
+              <button type="button" data-nudge="0,-0.5" title="上移 0.5mm">↑</button>
+              <div></div>
+              <button type="button" data-nudge="-0.5,0" title="左移 0.5mm">←</button>
+              <button type="button" class="center-btn" data-nudge="reset">归零</button>
+              <button type="button" data-nudge="0.5,0" title="右移 0.5mm">→</button>
+              <div></div>
+              <button type="button" data-nudge="0,0.5" title="下移 0.5mm">↓</button>
+              <div></div>
+            </div>
+          </div>
+
+          <div class="inspector-field" style="margin-bottom:0">
+            <div class="inspector-label">纸张规格（按模板自动匹配）</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${['16K', '8K', 'A4', 'A3'].map(sz => `
+                <button type="button" class="btn ${state.paperSize === sz ? 'btn-primary' : 'btn-soft'}" style="padding:4px 10px;font-size:11.5px" data-psize="${sz}">${sz}</button>
+              `).join('')}
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function render() {
+    updateChrome();
+    const stage = document.getElementById('stage');
+    if (state.step === 0) stage.innerHTML = renderStep0();
+    else if (state.step === 1) stage.innerHTML = renderStep1();
+    else if (state.step === 2) stage.innerHTML = renderStep2();
+    else if (state.step === 3) stage.innerHTML = renderStep3();
+    else stage.innerHTML = renderStep4();
+    stage.scrollTop = 0;
+  }
+
+  function goStep(idx) {
+    state.step = Math.max(0, Math.min(STEPS.length - 1, idx));
+    render();
+  }
+
+  function runSimulation() {
+    if (state.simRunning) return;
+    state.simRunning = true;
+    state.simDone = false;
+    state.simProgress = 18;
+    render();
+    const ticks = [46, 78, 100];
+    ticks.forEach((val, i) => {
+      setTimeout(() => {
+        state.simProgress = val;
+        if (val === 100) {
+          state.simRunning = false;
+          state.simDone = true;
+          showToast(state.intakeMode === 'missing'
+            ? '演示完成：已识别 82 份试卷，列出 2 位未交学生'
+            : '演示完成：约 90% 自动判定，6 个分歧空已推入复核台');
+        }
+        render();
+      }, (i + 1) * 380);
+    });
+  }
+
+  // Event Delegation
+  document.addEventListener('click', (e) => {
+    const stepEl = e.target.closest('[data-step]');
+    if (stepEl) {
+      goStep(Number(stepEl.dataset.step));
+      return;
+    }
+
+    const jumpEl = e.target.closest('[data-jump]');
+    if (jumpEl) {
+      goStep(Number(jumpEl.dataset.jump));
+      return;
+    }
+
+    if (e.target.id === 'prevStepBtn') {
+      goStep(state.step - 1);
+      return;
+    }
+    if (e.target.id === 'nextStepBtn') {
+      goStep(state.step === STEPS.length - 1 ? 0 : state.step + 1);
+      return;
+    }
+
+    // Step 0 events
+    const modeEl = e.target.closest('[data-mode]');
+    if (modeEl) {
+      state.intakeMode = modeEl.dataset.mode;
+      state.simProgress = 0;
+      state.simDone = false;
+      render();
+      return;
+    }
+    if (e.target.id === 'btnRunSim') {
+      runSimulation();
+      return;
+    }
+    if (e.target.id === 'btnGoConfirmFromSim') {
+      goStep(2);
+      return;
+    }
+    if (e.target.id === 'btnImportHistory') {
+      showToast('演示模式：正式版支持导入/导出单批批改记录 zip，方便跨电脑交接');
+      return;
+    }
+
+    // Step 1 events
+    const tplEl = e.target.closest('[data-tpl]');
+    if (tplEl) {
+      state.selectedTplId = tplEl.dataset.tpl;
+      render();
+      return;
+    }
+    const aiCmdEl = e.target.closest('[data-aicmd]');
+    if (aiCmdEl) {
+      const cmd = aiCmdEl.dataset.aicmd;
+      if (state.appliedAiCmds.has(cmd)) {
+        state.appliedAiCmds.delete(cmd);
+        if (cmd === 'shift') state.tplMarkShiftX = 0;
+        showToast('已撤回该条规则修改演示');
+      } else {
+        state.appliedAiCmds.add(cmd);
+        if (cmd === 'pts' || cmd === 'eq') state.selectedTplId = 'q1';
+        if (cmd === 'shift') state.tplMarkShiftX = 8;
+        showToast('已模拟应用自然语言规则修改，左侧卷面与右侧检查器已同步');
+      }
+      render();
+      return;
+    }
+
+    // Step 2 events
+    const rtabEl = e.target.closest('[data-rtab]');
+    if (rtabEl) {
+      state.reviewTab = rtabEl.dataset.rtab;
+      render();
+      return;
+    }
+    const gradeEl = e.target.closest('[data-grade]');
+    if (gradeEl) {
+      const [id, status] = gradeEl.dataset.grade.split(':');
+      for (const g of REVIEW_GROUPS) {
+        const found = g.items.find(i => i.id === id);
+        if (found) {
+          state.history.push({ id, prev: found.status });
+          found.status = status;
+          break;
+        }
+      }
+      render();
+      if (countPendingReviews() === 0) {
+        showToast('全部 6 个待复核空已终审完成！');
+      }
+      return;
+    }
+    if (e.target.id === 'btnUndo') {
+      const last = state.history.pop();
+      if (last) {
+        for (const g of REVIEW_GROUPS) {
+          const found = g.items.find(i => i.id === last.id);
+          if (found) { found.status = last.prev; break; }
+        }
+        render();
+        showToast('已撤销上一步改判');
+      }
+      return;
+    }
+    if (e.target.id === 'btnBatchOk') {
+      const group = REVIEW_GROUPS.find(g => g.id === state.reviewTab);
+      let changed = 0;
+      group.items.forEach(item => {
+        if (!item.status) {
+          state.history.push({ id: item.id, prev: null });
+          item.status = 'ok';
+          changed++;
+        }
+      });
+      render();
+      showToast(changed ? `已将本组剩余 ${changed} 空一键判对` : '本组已全部复核完毕');
+      return;
+    }
+
+    // Step 3 events
+    const resTabEl = e.target.closest('[data-restab]');
+    if (resTabEl) {
+      state.resultTab = resTabEl.dataset.restab;
+      render();
+      return;
+    }
+    const jumpResEl = e.target.closest('[data-jump-res]');
+    if (jumpResEl) {
+      state.resultTab = jumpResEl.dataset.jumpRes;
+      render();
+      return;
+    }
+    const byqEl = e.target.closest('[data-byqfilter]');
+    if (byqEl) {
+      state.byqFilter = byqEl.dataset.byqfilter;
+      render();
+      return;
+    }
+    const digitEl = e.target.closest('[data-toggle-digit]');
+    if (digitEl) {
+      const idx = Number(digitEl.dataset.toggleDigit);
+      state.digits[idx].ok = !state.digits[idx].ok;
+      render();
+      showToast(`已将「${state.digits[idx].name}」改判为${state.digits[idx].ok ? '正确' : '错误'}`);
+      return;
+    }
+    if (e.target.id === 'btnExportScore') {
+      showToast('演示模式：正式版可一键导出班级成绩 Excel 表与按人汇总的错题本 PDF');
+      return;
+    }
+
+    // Step 4 events
+    const pmodeEl = e.target.closest('[data-pmode]');
+    if (pmodeEl) {
+      state.printMode = pmodeEl.dataset.pmode;
+      render();
+      return;
+    }
+    const psideEl = e.target.closest('[data-pside]');
+    if (psideEl) {
+      state.printSide = psideEl.dataset.pside;
+      render();
+      return;
+    }
+    const psizeEl = e.target.closest('[data-psize]');
+    if (psizeEl) {
+      state.paperSize = psizeEl.dataset.psize;
+      render();
+      return;
+    }
+    const nudgeEl = e.target.closest('[data-nudge]');
+    if (nudgeEl) {
+      const val = nudgeEl.dataset.nudge;
+      if (val === 'reset') {
+        state.offsetX = 0;
+        state.offsetY = 0;
+      } else {
+        const [dx, dy] = val.split(',').map(Number);
+        state.offsetX = Math.max(-5, Math.min(5, +(state.offsetX + dx).toFixed(1)));
+        state.offsetY = Math.max(-5, Math.min(5, +(state.offsetY + dy).toFixed(1)));
+      }
+      render();
+      return;
+    }
+    if (e.target.id === 'btnTryLast') {
+      showToast('演示模式：正式版会先仅生成最后 1 位学生的正反面 A 版，方便老师先放一张原卷试打对位');
+      return;
+    }
+    if (e.target.id === 'btnPrintAll') {
+      showToast(`演示模式：已按 ${state.printMode} 版（${state.paperSize}，偏移 X:${state.offsetX.toFixed(1)}mm Y:${state.offsetY.toFixed(1)}mm）模拟生成全班套打 PDF`);
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'overlayRange') {
+      state.overlayOpacity = Number(e.target.value);
+      const svgGroup = document.querySelector('.paper-svg > g');
+      if (svgGroup) svgGroup.setAttribute('opacity', String(state.overlayOpacity / 100));
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
