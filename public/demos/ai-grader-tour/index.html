@@ -3,29 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 整卷批改 · 真实界面交互导览</title>
+<title>AI 整卷批改</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ef4444'/%3E%3Cpath d='M8 16.6l5.2 5.2L24.2 10.6' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #eef1f6;
-    --bar: #161b22;
-    --bar-line: rgba(255, 255, 255, 0.1);
-    --card: #ffffff;
+    --bg: #f3f5f8;
+    --surface: #ffffff;
     --ink: #161b22;
-    --ink-2: #4b5563;
-    --ink-3: #6b7280;
-    --line: #e2e6ee;
+    --muted: #64748b;
+    --line: #e2e8f0;
     --accent: #1677ff;
-    --accent-soft: rgba(22, 119, 255, 0.16);
-    --coral: #ef4444;
     --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
-    padding: 0;
     height: 100%;
     background: var(--bg);
     color: var(--ink);
@@ -36,661 +29,361 @@
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 
   .shell {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: 1fr auto;
     height: 100dvh;
-    min-height: 100%;
     overflow: hidden;
   }
 
-  /* Top Tour Header */
-  .topbar {
-    flex: 0 0 auto;
-    background: var(--bar);
-    color: #f3f4f6;
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border-bottom: 1px solid var(--bar-line);
-    flex-wrap: wrap;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .logo {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #ff5d55, #e12d24);
+  .stage {
+    min-height: 0;
     display: grid;
     place-items: center;
-    flex: 0 0 auto;
-  }
-  .logo svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .brand-title { font-weight: 600; font-size: 13px; white-space: nowrap; }
-  .badge {
-    font-size: 10.5px;
-    color: #93c5fd;
-    background: rgba(59, 130, 246, 0.16);
-    border: 1px solid rgba(147, 197, 253, 0.28);
-    padding: 1px 8px;
-    border-radius: 999px;
-    white-space: nowrap;
+    padding: 12px 14px 8px;
   }
 
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .step-counter {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: #cbd5e1;
-    padding: 0 4px;
-  }
-  .btn-bar {
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    color: #e5e7eb;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.14);
-    transition: background 0.15s;
-    white-space: nowrap;
-  }
-  .btn-bar:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
-  .btn-bar:disabled { opacity: 0.35; cursor: not-allowed; }
-  .btn-bar.primary { background: var(--accent); border-color: #3b82f6; color: #fff; font-weight: 600; }
-  .btn-bar.primary:hover:not(:disabled) { background: #1464d6; }
-  .btn-bar.on { background: rgba(59,130,246,0.25); border-color: rgba(147,197,253,0.45); color: #dbeafe; }
-
-  /* Center Real Screenshot Viewport */
-  .viewport {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 14px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .screen-frame {
+  .frame {
     position: relative;
     aspect-ratio: 16 / 10;
-    max-width: 100%;
+    width: min(100%, calc((100dvh - 72px) * 1.6));
     max-height: 100%;
-    width: auto;
-    height: 100%;
     border-radius: 12px;
     overflow: hidden;
-    background: #fff;
-    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    background: var(--surface);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.06);
     user-select: none;
   }
-  /* When container is narrower than 16:10, constrain by width */
-  @supports (width: min(100%, 100%)) {
-    .screen-frame {
-      width: min(100%, calc((100dvh - 178px) * 1.6));
-      height: auto;
-    }
-  }
 
-  .screen-img {
+  .screen {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transition: opacity 0.18s ease;
   }
 
-  /* Clickable Hotspot Layer */
-  .hotspot-layer {
+  .hotspots {
     position: absolute;
     inset: 0;
   }
+
   .hs {
     position: absolute;
     border-radius: 8px;
-    transition: background 0.15s, box-shadow 0.15s;
-  }
-  .hs.secondary {
-    background: transparent;
     border: 1.5px solid transparent;
+    transition: background 0.14s ease, border-color 0.14s ease;
   }
-  .hs.secondary:hover {
+  .hs:hover, .hs:focus-visible {
+    outline: none;
     background: rgba(22, 119, 255, 0.12);
-    border-color: rgba(22, 119, 255, 0.55);
+    border-color: rgba(22, 119, 255, 0.6);
   }
-  .hints-on .hs.secondary {
-    border-color: rgba(22, 119, 255, 0.22);
-    background: rgba(22, 119, 255, 0.04);
-  }
-  .hints-on .hs.secondary:hover {
-    border-color: rgba(22, 119, 255, 0.72);
-    background: rgba(22, 119, 255, 0.16);
-  }
-
   .hs.primary {
-    border: 2px solid var(--accent);
-    background: rgba(22, 119, 255, 0.1);
-    box-shadow: 0 0 0 4px rgba(22, 119, 255, 0.18);
-    z-index: 3;
+    border-color: rgba(22, 119, 255, 0.55);
+    background: rgba(22, 119, 255, 0.06);
   }
-  .hs.primary:hover {
-    background: rgba(22, 119, 255, 0.2);
-  }
-
-  .beacon {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--coral);
-    border: 2px solid #fff;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
-    pointer-events: none;
-  }
-  .beacon::after {
+  .hs.primary::after {
     content: "";
     position: absolute;
-    inset: -5px;
+    top: -4px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    border: 2px solid var(--coral);
-    animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    background: var(--accent);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 0 rgba(22, 119, 255, 0.55);
+    animation: pulse 1.8s infinite;
   }
-  @keyframes ping {
-    0% { transform: scale(0.8); opacity: 0.9; }
-    100% { transform: scale(2.1); opacity: 0; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(22, 119, 255, 0.55); }
+    100% { box-shadow: 0 0 0 10px rgba(22, 119, 255, 0); }
   }
 
-  .hs-tip {
-    position: absolute;
-    z-index: 5;
-    background: #161b22;
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 8px;
-    white-space: nowrap;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
-    pointer-events: none;
-    line-height: 1.3;
-  }
-  .hs-tip.below { top: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
-  .hs-tip.above { bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); }
-  .hs-tip.right { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
-  .hs-tip.left { right: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
-  .hs-tip.below-right { top: calc(100% + 8px); right: 0; }
-  .hs-tip.below-left { top: calc(100% + 8px); left: 0; }
-  .hints-off .hs.primary { border-color: transparent; background: transparent; box-shadow: none; }
-  .hints-off .hs.primary:hover { border-color: rgba(22, 119, 255, 0.6); background: rgba(22, 119, 255, 0.12); }
-  .hints-off .beacon, .hints-off .hs-tip { display: none; }
-
-  /* Bottom Caption & Filmstrip */
   .dock {
-    flex: 0 0 auto;
-    background: var(--card);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
     border-top: 1px solid var(--line);
-    padding: 9px 14px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
   }
-  .caption-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .caption-main {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-    flex: 1 1 320px;
-  }
-  .caption-title {
-    font-size: 13px;
-    font-weight: 700;
+
+  .nav-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
     color: var(--ink);
-    white-space: nowrap;
+    background: var(--bg);
+    transition: background 0.14s;
   }
-  .caption-desc {
-    font-size: 12px;
-    color: var(--ink-2);
-    line-height: 1.45;
-  }
-  .caption-hint {
-    font-size: 11px;
-    color: var(--accent);
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    padding: 2px 8px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
+  .nav-btn:hover:not(:disabled) { background: #e2e8f0; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
   .strip {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
-    gap: 5px;
+    gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 1px;
   }
   .strip::-webkit-scrollbar { display: none; }
-  .pill {
+
+  .tab {
     flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    color: var(--ink-2);
-    background: #f3f5f9;
-    border: 1px solid transparent;
-    transition: all 0.14s;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--muted);
     white-space: nowrap;
+    transition: background 0.14s, color 0.14s;
   }
-  .pill:hover { background: #e8edf5; color: var(--ink); }
-  .pill.active {
+  .tab:hover { background: var(--bg); color: var(--ink); }
+  .tab[aria-current="step"] {
     background: var(--ink);
     color: #fff;
     font-weight: 600;
   }
-  .pill-num { font-family: var(--mono); font-size: 10px; opacity: 0.72; }
 
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 92px;
-    transform: translateX(-50%) translateY(10px);
-    background: rgba(22, 27, 34, 0.94);
-    color: #fff;
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.18s ease;
-    z-index: 30;
-    max-width: min(92vw, 460px);
-    text-align: center;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  @media (max-width: 720px) {
-    .badge, .caption-hint { display: none; }
-    .topbar { padding: 6px 10px; }
-    .viewport { padding: 8px; }
-    .dock { padding: 8px 10px; }
-    .hs-tip { font-size: 10.5px; padding: 3px 7px; }
-    .caption-main { flex-direction: column; gap: 2px; }
+  @media (max-width: 640px) {
+    .stage { padding: 6px; }
+    .dock { padding: 6px 8px; }
   }
 </style>
 </head>
 <body>
 <div class="shell">
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L20 6.5"/></svg></span>
-      <span class="brand-title">AI 整卷批改 · 产品交互导览</span>
-      <span class="badge">真实界面 · 不含源码与批改服务</span>
-    </div>
-    <div class="controls">
-      <button class="btn-bar on" id="toggleHintsBtn" type="button" title="显示或隐藏界面上的可点热区引导">热区引导：开</button>
-      <span class="step-counter" id="stepCounter">01 / 12</span>
-      <button class="btn-bar" id="prevBtn" type="button">上一步</button>
-      <button class="btn-bar primary" id="nextBtn" type="button">下一步 →</button>
-    </div>
-  </header>
-
-  <main class="viewport">
-    <div class="screen-frame hints-on" id="screenFrame">
-      <img class="screen-img" id="screenImg" src="screens/01_home.webp" alt="AI 整卷批改真实界面">
-      <div class="hotspot-layer" id="hotspotLayer"></div>
+  <main class="stage">
+    <div class="frame">
+      <img class="screen" id="screen" src="screens/01_home.webp" alt="工作台">
+      <div class="hotspots" id="hotspots"></div>
     </div>
   </main>
 
-  <footer class="dock">
-    <div class="caption-row">
-      <div class="caption-main">
-        <span class="caption-title" id="capTitle"></span>
-        <span class="caption-desc" id="capDesc"></span>
-      </div>
-      <span class="caption-hint" id="capHint"></span>
-    </div>
-    <nav class="strip" id="strip" aria-label="界面步骤切换"></nav>
-  </footer>
+  <nav class="dock" aria-label="页面切换">
+    <button class="nav-btn" id="prev" type="button" aria-label="上一页">←</button>
+    <div class="strip" id="strip"></div>
+    <button class="nav-btn" id="next" type="button" aria-label="下一页">→</button>
+  </nav>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
-  // Base coordinate system of captured real screens: 1280 x 800
   const W = 1280;
   const H = 800;
 
-  // Common real left-sidebar navigation hitboxes
   const NAV = {
     home:     { rect: [22, 79, 212, 40],  to: '01_home',     label: '工作台' },
-    results:  { rect: [22, 122, 212, 40], toast: '演示导览未载入真实学生批次，成绩与讲评页将在有批改记录时展示' },
     tpls:     { rect: [22, 165, 212, 40], to: '03_tpls',     label: '试卷模板' },
     settings: { rect: [22, 208, 212, 40], to: '11_settings', label: '设置' }
   };
 
-  // Common template detail top tabs
-  function tplTabs(excludeKey, isChart) {
-    const items = [];
-    if (!isChart) {
-      if (excludeKey !== 'check')  items.push({ rect: [275, 95, 122, 36], to: '05_tpl_check', label: '逐个核对答案' });
-      if (excludeKey !== 'canvas') items.push({ rect: [399, 95, 122, 36], to: '06_tpl_canvas', label: '在卷面上调框' });
-      if (excludeKey !== 'groups') items.push({ rect: [523, 95, 90, 36],  to: '07_tpl_groups', label: '关联组 2' });
-      items.push({ rect: [846, 26, 135, 44], to: '08_tpl_aichat', label: '跟 AI 说怎么改' });
-      items.push({ rect: [1117, 26, 131, 44], to: '02_new_batch', label: '用它批改' });
-    } else {
-      if (excludeKey !== 'canvas') items.push({ rect: [399, 95, 122, 36], to: '09_tpl_chart', label: '在卷面上调框' });
-      if (excludeKey !== 'scores') items.push({ rect: [615, 95, 89, 36],  to: '10_chart_scores', label: '分数 · 开' });
-      items.push({ rect: [1117, 26, 131, 44], to: '02_new_batch', label: '用它批改' });
+  function tplTabs(current, isChart) {
+    if (isChart) {
+      return [
+        current !== 'canvas' && { rect: [399, 95, 122, 36], to: '09_tpl_chart', label: '在卷面上调框' },
+        current !== 'scores' && { rect: [615, 95, 89, 36],  to: '10_chart_scores', label: '分数' },
+        { rect: [1117, 26, 131, 44], to: '02_new_batch', label: '用它批改' }
+      ].filter(Boolean);
     }
-    return items;
+    return [
+      current !== 'check'  && { rect: [275, 95, 122, 36], to: '05_tpl_check',  label: '逐个核对答案' },
+      current !== 'canvas' && { rect: [399, 95, 122, 36], to: '06_tpl_canvas', label: '在卷面上调框' },
+      current !== 'groups' && { rect: [523, 95, 90, 36],  to: '07_tpl_groups', label: '关联组' },
+      { rect: [846, 26, 135, 44],  to: '08_tpl_aichat', label: '跟 AI 说怎么改' },
+      { rect: [1117, 26, 131, 44], to: '02_new_batch',  label: '用它批改' }
+    ].filter(Boolean);
   }
 
   const SLIDES = [
     {
       id: '01_home',
-      short: '工作台',
-      title: '01 · 工作台与六步批改流',
-      desc: '把整卷批改拆成「上传 → AI 批改 → 认学生 → 确认 → 看结果 → 打印」六步，老师一眼看懂入口与顺序。',
-      hint: '点击右上角「+ 批改新卷子」或左侧导航体验',
+      label: '工作台',
       img: 'screens/01_home.webp',
       hotspots: [
-        { rect: [1101, 26, 147, 44], to: '02_new_batch', primary: true, tip: '点击「+ 批改新卷子」', tipPos: 'below-right' },
-        { rect: [1148, 337, 77, 36], to: '04_tpl_new', label: '做模板' },
-        { rect: [966, 26, 124, 44], toast: '导览模式：正式版支持导入他人导出的批改记录 .zip' },
-        NAV.results, NAV.tpls, NAV.settings
+        { rect: [1101, 26, 147, 44], to: '02_new_batch', label: '批改新卷子', primary: true },
+        { rect: [1148, 337, 77, 36], to: '04_tpl_new',   label: '做模板' },
+        NAV.tpls, NAV.settings
       ]
     },
     {
       id: '02_new_batch',
-      short: '批改新卷子',
-      title: '02 · 批改新卷子（选卷与批改模式）',
-      desc: '整班扫描为一个 PDF 拖入即可，支持「AI 批改」或「先看看谁没交」（只认学生核对名单，不消耗批改额度）。',
-      hint: '点击左侧「试卷模板」查看已建好的试卷模板库',
+      label: '批改新卷子',
       img: 'screens/02_new_batch.webp',
       hotspots: [
-        { rect: [22, 165, 212, 40], to: '03_tpls', primary: true, tip: '点此进入「试卷模板」', tipPos: 'right' },
-        { rect: [888, 457, 360, 50], toast: '导览模式仅展示交互路径，不提供在线上传与真实 AI 批改服务' },
-        { rect: [288, 742, 578, 52], to: '04_tpl_new', label: '都不是，做新模板' },
-        NAV.home, NAV.results, NAV.settings
+        { ...NAV.tpls, primary: true },
+        { rect: [288, 742, 578, 52], to: '04_tpl_new', label: '做新模板' },
+        NAV.home, NAV.settings
       ]
     },
     {
       id: '03_tpls',
-      short: '试卷模板库',
-      title: '03 · 试卷模板库（一次建好，多班复用）',
-      desc: '每份试卷只需做一次模板，支持导出 .zip 分享给同年级老师导入；内置 16K 综合实践卷与 8K 条形统计图两套真实样卷。',
-      hint: '点击「+ 新建模板」或直接点任意试卷卡片进入编辑',
+      label: '试卷模板',
       img: 'screens/03_tpls.webp',
       hotspots: [
-        { rect: [1117, 26, 131, 44], to: '04_tpl_new', primary: true, tip: '点击「+ 新建模板」', tipPos: 'below-right' },
-        { rect: [281, 101, 297, 198], to: '05_tpl_check', label: '打开《寻找宝藏》' },
-        { rect: [407, 371, 108, 44], to: '05_tpl_check', label: '查看 / 修改《寻找宝藏》' },
-        { rect: [291, 371, 108, 44], to: '02_new_batch', label: '用它批改' },
-        { rect: [612, 101, 297, 198], to: '09_tpl_chart', label: '打开《条形统计图》' },
-        { rect: [738, 371, 108, 44], to: '09_tpl_chart', label: '查看 / 修改《条形统计图》' },
-        { rect: [622, 371, 108, 44], to: '02_new_batch', label: '用它批改' },
-        NAV.home, NAV.results, NAV.settings
+        { rect: [1117, 26, 131, 44],  to: '04_tpl_new',   label: '新建模板', primary: true },
+        { rect: [281, 101, 297, 198], to: '05_tpl_check', label: '寻找宝藏' },
+        { rect: [407, 371, 108, 44],  to: '05_tpl_check', label: '查看或修改寻找宝藏' },
+        { rect: [291, 371, 108, 44],  to: '02_new_batch', label: '用它批改' },
+        { rect: [612, 101, 297, 198], to: '09_tpl_chart', label: '条形统计图' },
+        { rect: [738, 371, 108, 44],  to: '09_tpl_chart', label: '查看或修改条形统计图' },
+        { rect: [622, 371, 108, 44],  to: '02_new_batch', label: '用它批改' },
+        NAV.home, NAV.settings
       ]
     },
     {
       id: '04_tpl_new',
-      short: '新建模板',
-      title: '04 · 新建模板（自动建框与难题模式）',
-      desc: '上传空白卷和老师手写答案卷即可自动识别答题空；画图题多或无答案卷时，可勾选交给 DeepSeek Harness 先解题并反复看图修准。',
-      hint: '点击左侧「试卷模板」进入已建好的模板查看核对界面',
+      label: '新建模板',
       img: 'screens/04_tpl_new.webp',
       hotspots: [
-        { rect: [22, 165, 212, 40], to: '05_tpl_check', primary: true, tip: '打开已建好的《寻找宝藏》模板', tipPos: 'right' },
-        { rect: [986, 553, 42, 17], to: '11_settings', label: '去设置' },
-        { rect: [888, 621, 360, 50], toast: '导览模式不提供真实建模板计算服务' },
-        NAV.home, NAV.results, NAV.settings
+        { rect: [22, 165, 212, 40], to: '05_tpl_check', label: '查看已有模板', primary: true },
+        { rect: [986, 553, 42, 17], to: '11_settings',  label: '去设置' },
+        NAV.home, NAV.settings
       ]
     },
     {
       id: '05_tpl_check',
-      short: '核对答案',
-      title: '05 · 逐个核对标准答案',
-      desc: 'AI 自动把每个空的答案切片平铺成卡片，老师快速核对识别结果、题型与「批改注意」，避免源头判分偏差。',
-      hint: '点击顶部「在卷面上调框」查看整卷可视化定位',
+      label: '核对答案',
       img: 'screens/05_tpl_check.webp',
       hotspots: [
-        { rect: [399, 95, 122, 36], to: '06_tpl_canvas', primary: true, tip: '切换到「在卷面上调框」', tipPos: 'below' },
+        { rect: [399, 95, 122, 36], to: '06_tpl_canvas', label: '在卷面上调框', primary: true },
         ...tplTabs('check', false).filter(h => h.to !== '06_tpl_canvas'),
-        NAV.home, NAV.results, NAV.tpls, NAV.settings
+        NAV.home, NAV.tpls, NAV.settings
       ]
     },
     {
       id: '06_tpl_canvas',
-      short: '卷面调框',
-      title: '06 · 在卷面上调框（16K 综合实践卷）',
-      desc: '整张试卷叠加绿框定位与右侧 31 个空列表，支持正反面切换、答案卷/空白卷对照、手动补框与一键自动定打勾位置。',
-      hint: '点击右侧列表中的「一1② 东北」查看单空属性编辑卡',
+      label: '卷面调框',
       img: 'screens/06_tpl_canvas.webp',
       hotspots: [
-        { rect: [919, 329, 318, 34], to: '06b_tpl_selected', primary: true, tip: '点击选中「一1② 东北」', tipPos: 'left' },
+        { rect: [919, 329, 318, 34], to: '06b_tpl_selected', label: '一1②', primary: true },
         ...tplTabs('canvas', false),
-        NAV.home, NAV.results, NAV.tpls, NAV.settings
+        NAV.home, NAV.tpls, NAV.settings
       ]
     },
     {
       id: '06b_tpl_selected',
-      short: '单空属性',
-      title: '07 · 选中单空精细编辑与红勾落点',
-      desc: '选中任意空后，卷面高亮并标出红勾位置；右侧直接修改题型、标准答案、批改注意、顺序要求与所属关联组。',
-      hint: '点击顶部「关联组 2」查看多空联合判分规则',
+      label: '单空属性',
       img: 'screens/06b_tpl_selected.webp',
       hotspots: [
-        { rect: [523, 95, 90, 36], to: '07_tpl_groups', primary: true, tip: '点击查看「关联组 2」', tipPos: 'below' },
+        { rect: [523, 95, 90, 36], to: '07_tpl_groups', label: '关联组', primary: true },
         ...tplTabs('canvas', false).filter(h => h.to !== '07_tpl_groups'),
-        NAV.home, NAV.results, NAV.tpls, NAV.settings
+        NAV.home, NAV.tpls, NAV.settings
       ]
     },
     {
       id: '07_tpl_groups',
-      short: '关联组',
-      title: '08 · 关联组（多空顺序可互换规则）',
-      desc: '将需要联合判定的空放进同一组（如三个空「电视台、小川家、电影院」顺序可互换但不能重复），用自然语言写清判分规则。',
-      hint: '点击右上角「跟 AI 说怎么改」体验自然语言改模板',
+      label: '关联组',
       img: 'screens/07_tpl_groups.webp',
       hotspots: [
-        { rect: [846, 26, 135, 44], to: '08_tpl_aichat', primary: true, tip: '点击打开「跟 AI 说怎么改」', tipPos: 'below' },
+        { rect: [846, 26, 135, 44], to: '08_tpl_aichat', label: '跟 AI 说怎么改', primary: true },
         ...tplTabs('groups', false).filter(h => h.to !== '08_tpl_aichat'),
-        NAV.home, NAV.results, NAV.tpls, NAV.settings
+        NAV.home, NAV.tpls, NAV.settings
       ]
     },
     {
       id: '08_tpl_aichat',
-      short: 'AI 改模板',
-      title: '09 · 跟 AI 说怎么改（对话式修模板）',
-      desc: '老师无需逐个手动改参数，直接用自然语言发指令（如「第一大题每空 2 分」「写了单位也算对」）即可由 AI 批量生成修改方案。',
-      hint: '点击左侧「试卷模板」切换看 8K《条形统计图》复杂卷',
+      label: 'AI 改模板',
       img: 'screens/08_tpl_aichat.webp',
       hotspots: [
-        { rect: [22, 165, 212, 40], to: '09_tpl_chart', primary: true, tip: '切看 8K《条形统计图》模板', tipPos: 'right' },
-        { rect: [275, 126, 122, 36], to: '05_tpl_check', label: '逐个核对答案' },
+        { rect: [22, 165, 212, 40],  to: '09_tpl_chart',  label: '条形统计图模板', primary: true },
+        { rect: [275, 126, 122, 36], to: '05_tpl_check',  label: '逐个核对答案' },
         { rect: [399, 126, 122, 36], to: '06_tpl_canvas', label: '在卷面上调框' },
-        { rect: [523, 126, 90, 36], to: '07_tpl_groups', label: '关联组 2' },
-        { rect: [1174, 676, 76, 42], toast: '导览模式不连接真实大模型对话接口' },
-        { rect: [880, 734, 346, 42], toast: '正式版支持一键交给 DeepSeek Harness 深度核对整卷' },
-        NAV.home, NAV.results, NAV.settings
+        { rect: [523, 126, 90, 36],  to: '07_tpl_groups', label: '关联组' },
+        NAV.home, NAV.settings
       ]
     },
     {
       id: '09_tpl_chart',
-      short: '条形统计图卷',
-      title: '10 · 复杂画图卷（8K《条形统计图》）',
-      desc: '支持 8K 双栏排版、统计图表、口算题块以及等价写法（如右侧 40~60|40-60|40至60|40到60 多形式同时判对）。',
-      hint: '点击顶部「分数 · 开」查看考试分部计分与卷首表套填',
+      label: '条形统计图',
       img: 'screens/09_tpl_chart.webp',
       hotspots: [
-        { rect: [615, 95, 89, 36], to: '10_chart_scores', primary: true, tip: '点击查看「分数 · 开」设置', tipPos: 'below' },
+        { rect: [615, 95, 89, 36], to: '10_chart_scores', label: '分数', primary: true },
         ...tplTabs('canvas', true).filter(h => h.to !== '10_chart_scores'),
-        NAV.home, NAV.results, NAV.tpls, NAV.settings
+        NAV.home, NAV.tpls, NAV.settings
       ]
     },
     {
       id: '10_chart_scores',
-      short: '分部算分',
-      title: '11 · 分模块算分、等级评定与卷首格定位',
-      desc: '支持按「基本概念 / 基本计算 / 综合应用」分部计点，自动定位卷首扣点格与等级格，并可在题号左侧打印每题扣点。',
-      hint: '点击左侧「设置」查看批改策略与原卷套打校准',
+      label: '分部算分',
       img: 'screens/10_chart_scores.webp',
       hotspots: [
-        { rect: [22, 208, 212, 40], to: '11_settings', primary: true, tip: '进入「设置与套打校准」', tipPos: 'right' },
+        { ...NAV.settings, primary: true },
         ...tplTabs('scores', true),
-        NAV.home, NAV.results, NAV.tpls
+        NAV.home, NAV.tpls
       ]
     },
     {
       id: '11_settings',
-      short: '设置与套打',
-      title: '12 · 批改策略与毫米级套打校准',
-      desc: '可在「求准确 / 省额度」模式间切换；用 1mm 网格实时预览勾叉大小与粗细，并按正面、反面、卷首格分别微调套打位置。',
-      hint: '导览结束，点击左侧「工作台」回到首页或自由切换任意步骤',
+      label: '设置',
       img: 'screens/11_settings.webp',
       hotspots: [
-        { rect: [22, 79, 212, 40], to: '01_home', primary: true, tip: '回到「工作台」首页', tipPos: 'right' },
-        { rect: [617, 620, 92, 36], toast: '导览模式不含 API Key，不提供在线连接测试' },
-        NAV.results, NAV.tpls
+        { ...NAV.home, primary: true },
+        NAV.tpls
       ]
     }
   ];
 
-  const state = {
-    index: 0,
-    hintsOn: true
-  };
-
-  // Preload all real screenshots for instant transitions
   SLIDES.forEach(s => { const im = new Image(); im.src = s.img; });
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
-  }
+  let index = 0;
+  const screenEl = document.getElementById('screen');
+  const hotspotsEl = document.getElementById('hotspots');
+  const stripEl = document.getElementById('strip');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
 
-  function goById(id) {
-    const idx = SLIDES.findIndex(s => s.id === id);
-    if (idx !== -1) go(idx);
-  }
-
-  function go(idx) {
-    state.index = Math.max(0, Math.min(SLIDES.length - 1, idx));
+  function go(nextIndex) {
+    index = (nextIndex + SLIDES.length) % SLIDES.length;
     render();
   }
 
-  function render() {
-    const slide = SLIDES[state.index];
-    const img = document.getElementById('screenImg');
-    img.src = slide.img;
-    img.alt = slide.title;
-
-    const frame = document.getElementById('screenFrame');
-    frame.classList.toggle('hints-on', state.hintsOn);
-    frame.classList.toggle('hints-off', !state.hintsOn);
-
-    const layer = document.getElementById('hotspotLayer');
-    layer.innerHTML = slide.hotspots.map((hs, i) => {
-      const [x, y, w, h] = hs.rect;
-      const style = `left:${(x / W * 100).toFixed(3)}%;top:${(y / H * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h / H * 100).toFixed(3)}%;`;
-      const cls = hs.primary ? 'hs primary' : 'hs secondary';
-      const aria = hs.tip || hs.label || '交互热区';
-      return `
-        <button type="button" class="${cls}" style="${style}" data-hs="${i}" aria-label="${aria}" title="${aria}">
-          ${hs.primary ? `<span class="beacon" aria-hidden="true"></span>` : ''}
-          ${hs.primary && hs.tip ? `<span class="hs-tip ${hs.tipPos || 'below'}">${hs.tip}</span>` : ''}
-        </button>
-      `;
-    }).join('');
-
-    document.getElementById('capTitle').textContent = slide.title;
-    document.getElementById('capDesc').textContent = slide.desc;
-    document.getElementById('capHint').textContent = slide.hint;
-    document.getElementById('stepCounter').textContent = `${String(state.index + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}`;
-
-    document.getElementById('prevBtn').disabled = state.index === 0;
-    document.getElementById('nextBtn').textContent = state.index === SLIDES.length - 1 ? '重看第 1 步 ↺' : '下一步 →';
-
-    const strip = document.getElementById('strip');
-    strip.innerHTML = SLIDES.map((s, i) => `
-      <button type="button" class="pill ${i === state.index ? 'active' : ''}" data-idx="${i}">
-        <span class="pill-num">${String(i + 1).padStart(2, '0')}</span><span>${s.short}</span>
-      </button>
-    `).join('');
-
-    const activePill = strip.querySelector('.pill.active');
-    if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  function goById(id) {
+    const i = SLIDES.findIndex(s => s.id === id);
+    if (i !== -1) go(i);
   }
 
-  document.addEventListener('click', (e) => {
-    const hsBtn = e.target.closest('[data-hs]');
-    if (hsBtn) {
-      const hs = SLIDES[state.index].hotspots[Number(hsBtn.dataset.hs)];
-      if (!hs) return;
-      if (hs.to) goById(hs.to);
-      else if (hs.toast) showToast(hs.toast);
-      return;
-    }
+  function render() {
+    const slide = SLIDES[index];
+    screenEl.src = slide.img;
+    screenEl.alt = slide.label;
 
-    const pill = e.target.closest('[data-idx]');
-    if (pill) {
-      go(Number(pill.dataset.idx));
-      return;
-    }
+    hotspotsEl.innerHTML = slide.hotspots.map((hs, i) => {
+      const [x, y, w, h] = hs.rect;
+      const style = `left:${(x / W * 100).toFixed(3)}%;top:${(y / H * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h / H * 100).toFixed(3)}%;`;
+      return `<button type="button" class="hs${hs.primary ? ' primary' : ''}" style="${style}" data-hs="${i}" aria-label="${hs.label}"></button>`;
+    }).join('');
 
-    if (e.target.id === 'prevBtn') {
-      go(state.index - 1);
-      return;
-    }
-    if (e.target.id === 'nextBtn') {
-      go(state.index === SLIDES.length - 1 ? 0 : state.index + 1);
-      return;
-    }
-    if (e.target.id === 'toggleHintsBtn') {
-      state.hintsOn = !state.hintsOn;
-      e.target.textContent = state.hintsOn ? '热区引导：开' : '热区引导：关';
-      e.target.classList.toggle('on', state.hintsOn);
-      render();
-    }
+    stripEl.innerHTML = SLIDES.map((s, i) => (
+      `<button type="button" class="tab" data-idx="${i}"${i === index ? ' aria-current="step"' : ''}>${s.label}</button>`
+    )).join('');
+
+    prevBtn.disabled = index === 0;
+    const active = stripEl.querySelector('[aria-current="step"]');
+    if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  hotspotsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-hs]');
+    if (!btn) return;
+    const hs = SLIDES[index].hotspots[Number(btn.dataset.hs)];
+    if (hs?.to) goById(hs.to);
   });
 
+  stripEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-idx]');
+    if (btn) go(Number(btn.dataset.idx));
+  });
+
+  prevBtn.addEventListener('click', () => { if (index > 0) go(index - 1); });
+  nextBtn.addEventListener('click', () => go(index + 1));
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      e.preventDefault();
-      go(state.index === SLIDES.length - 1 ? 0 : state.index + 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (state.index > 0) go(state.index - 1);
-    }
+    if (e.key === 'ArrowRight') go(index + 1);
+    else if (e.key === 'ArrowLeft' && index > 0) go(index - 1);
   });
 
   render();
